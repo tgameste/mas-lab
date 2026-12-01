@@ -14,7 +14,7 @@ export const KIND_TO_PATH: Record<string, string> = {
   skill: "skills",
 };
 
-const STABLE_PATHS = new Set(["playground", "control-panel"]);
+const STABLE_PATHS = new Set(["playground", "control-panel", "protocols", "studio"]);
 
 /**
  * Maps an item kind to its URL path segment.
