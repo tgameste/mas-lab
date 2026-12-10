@@ -63,7 +63,7 @@ interface AssistantState {
 }
 
 const OBJECT_COLUMN_X = -420;
-const OBJECT_ROW_HEIGHT = 300;
+const OBJECT_ROW_HEIGHT = 380;
 const SAVE_DELAY_MS = 600;
 
 const AssistantCtx = createContext<AssistantState | null>(null);

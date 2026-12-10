@@ -95,7 +95,8 @@ export interface WorkflowRun {
   created_at: string;
   updated_at: string;
   read: boolean;
-  drop?: Drop | null;
+  /** Empty (`{}`) for a run that was not started by a drop. */
+  drop?: Drop | Record<string, never> | null;
   objects?: CanvasObject[];
 }
 

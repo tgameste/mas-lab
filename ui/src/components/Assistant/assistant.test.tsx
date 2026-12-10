@@ -197,7 +197,9 @@ describe("objects", () => {
   it("joins a drop run to the objects it was started with", () => {
     const dropped = run({ id: "r9", drop: { subject: CONTACT, target: EVENT } });
     const items = [{ id: CONTACT.key, kind: "object" as const, object: CONTACT, x: 0, y: 0 }];
-    expect(dropEdges([dropped, run()], items).map((e) => [e.source, e.target])).toEqual([[CONTACT.key, "r9"]]);
+    expect(dropEdges([dropped, run(), run({ id: "r2", drop: {} })], items).map((e) => [e.source, e.target])).toEqual([
+      [CONTACT.key, "r9"],
+    ]);
   });
 
   it("renders a contact like a bio card and drags it as an object", () => {

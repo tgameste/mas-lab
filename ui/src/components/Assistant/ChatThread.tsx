@@ -202,7 +202,18 @@ export function PromptBox() {
   };
 
   return (
-    <Box sx={{ position: "relative", p: 1.5, borderTop: 1, borderColor: "divider" }}>
+    <Box
+      sx={{
+        position: "relative",
+        px: 2,
+        pt: 1,
+        pb: 2,
+        borderTop: "1px solid #232c36",
+        bgcolor: "#131a23cc",
+        backdropFilter: "blur(25px)",
+        boxShadow: "0 -2px 5px #00000059",
+      }}
+    >
       {matches.length > 0 && (
         <Paper sx={{ position: "absolute", bottom: "100%", left: 12, right: 12, mb: 0.5, zIndex: 2 }} elevation={4}>
           <List dense>
@@ -215,8 +226,14 @@ export function PromptBox() {
         </Paper>
       )}
       <Stack
-        direction="row"
-        sx={{ alignItems: "flex-end", gap: 1, border: 1, borderColor: "divider", borderRadius: 2, px: 1.5, py: 1 }}
+        sx={{
+          gap: 0.5,
+          p: 1,
+          bgcolor: "#1b232d80",
+          border: "2px solid #ffffff1a",
+          borderRadius: "16px",
+          backdropFilter: "blur(25px)",
+        }}
       >
         <InputField
           fullWidth
@@ -230,13 +247,27 @@ export function PromptBox() {
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKeyDown}
           disabled={thinking}
-          sx={{ "&.MuiTextField-root .MuiInputBase-root": { marginTop: 0 } }}
+          sx={{
+            px: 1,
+            "&.MuiTextField-root .MuiInputBase-root": { marginTop: 0, fontSize: 16, lineHeight: "22px" },
+            "& .MuiInput-underline:before, & .MuiInput-underline:after": { display: "none" },
+            "& .MuiInputBase-root": { border: 0, bgcolor: "transparent", boxShadow: "none" },
+            "& fieldset": { display: "none" },
+          }}
         />
-        <IconButton color="primary" size="small" onClick={() => send(draft)} disabled={!draft.trim() || thinking}>
-          <Icons.Send fontSize="small" />
-        </IconButton>
+        <Stack direction="row" sx={{ justifyContent: "flex-end", pr: 0.5 }}>
+          <IconButton
+            aria-label="Send"
+            color="primary"
+            size="small"
+            onClick={() => send(draft)}
+            disabled={!draft.trim() || thinking}
+          >
+            <Icons.Send fontSize="small" />
+          </IconButton>
+        </Stack>
       </Stack>
-      <Typography variant="caption" sx={{ display: "block", textAlign: "center", color: "text.secondary", mt: 0.75 }}>
+      <Typography sx={{ display: "block", textAlign: "center", color: "#bbc1c9", fontSize: 12, lineHeight: "18px", mt: 0.5 }}>
         The assistant can make mistakes. Steps that run something always ask first.
       </Typography>
     </Box>

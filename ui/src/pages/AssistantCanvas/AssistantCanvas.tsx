@@ -4,23 +4,30 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   BackgroundVariant,
-  Controls,
   Handle,
   Position,
   ReactFlow,
   ReactFlowProvider,
   useNodesState,
   useReactFlow,
+  useViewport,
   type Edge,
+  type FitViewOptions,
   type Node,
   type NodeProps,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import AddIcon from "@mui/icons-material/Add";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
-import { Box, Button, IconButton, Icons, Paper, Stack, Typography } from "@open-ui-kit/core";
+import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import RemoveIcon from "@mui/icons-material/Remove";
+import { Box, Button, IconButton, Icons, Menu, MenuItem, Paper, Stack, Typography } from "@open-ui-kit/core";
 
 import { ChatThread, ObjectTile, PromptBox, RunCard, TILE_WIDTH, useAssistant } from "@/components/Assistant";
+import { ActionsTab } from "@/components/Assistant/ActionsTab";
 import {
   dropWorkflows,
   OBJECT_MIME,
@@ -41,6 +48,36 @@ type ObjectNode = Node<{ object: CanvasObject; highlight: boolean; onRemove: (id
 type AnyNode = RunNode | ObjectNode;
 
 const hidden = { opacity: 0, pointerEvents: "none" } as const;
+
+const glass = { bgcolor: "#131a23cc", backdropFilter: "blur(20px)", boxShadow: "0 3px 8px #0000007a" } as const;
+const INSET = 16;
+const NAV_HEIGHT = 50;
+const WINDOW_WIDTH = 432;
+
+function ZoomControls() {
+  const { zoomIn, zoomOut } = useReactFlow();
+  const { zoom } = useViewport();
+  const divider = <Box sx={{ width: "1px", height: 24, bgcolor: "#ffffff26" }} />;
+  const control = { width: 40, height: 40, borderRadius: 0, color: "#bbc1c9" };
+  return (
+    <Stack
+      direction="row"
+      sx={{ ...glass, position: "absolute", right: INSET, bottom: INSET, zIndex: 5, borderRadius: "8px", alignItems: "center", overflow: "hidden" }}
+    >
+      <IconButton aria-label="Zoom out" onClick={() => void zoomOut({ duration: 200 })} sx={control}>
+        <RemoveIcon sx={{ fontSize: 20 }} />
+      </IconButton>
+      {divider}
+      <Typography sx={{ width: 48, textAlign: "center", fontSize: 14, lineHeight: "20px", color: "#bbc1c9" }}>
+        {Math.round(zoom * 100)}%
+      </Typography>
+      {divider}
+      <IconButton aria-label="Zoom in" onClick={() => void zoomIn({ duration: 200 })} sx={control}>
+        <AddIcon sx={{ fontSize: 20 }} />
+      </IconButton>
+    </Stack>
+  );
+}
 
 function RunNodeView({ data }: NodeProps<RunNode>) {
   return (
@@ -71,7 +108,15 @@ function ObjectNodeView({ id, data }: NodeProps<ObjectNode>) {
         size="small"
         aria-label={`Remove ${data.object.title} from the canvas`}
         onClick={() => data.onRemove(id)}
-        sx={{ position: "absolute", top: 6, right: 6, p: 0.25 }}
+        sx={{
+          position: "absolute",
+          top: -10,
+          right: -10,
+          p: 0.25,
+          bgcolor: "#1b232d",
+          border: "1px solid #ffffff26",
+          "&:hover": { bgcolor: "#232c36" },
+        }}
       >
         <Icons.Close fontSize="small" />
       </IconButton>
@@ -104,7 +149,7 @@ export function layoutRuns(runs: WorkflowRun[]): RunNode[] {
 export function dropEdges(runs: WorkflowRun[], items: CanvasItem[]): Edge[] {
   const placed = new Set(items.filter((i) => i.kind === "object").map((i) => i.id));
   return runs.flatMap((run) =>
-    run.drop
+    run.drop?.subject && run.drop.target
       ? [run.drop.subject.key, run.drop.target.key]
           .filter((key) => placed.has(key))
           .map((key) => ({ id: `${key}->${run.id}`, source: key, target: run.id, animated: run.status === "running" }))
@@ -119,7 +164,7 @@ interface PendingDrop {
   workflows: WorkflowSummary[];
 }
 
-function Canvas({ runs }: { runs: WorkflowRun[] }) {
+function Canvas({ runs, fit }: { runs: WorkflowRun[]; fit: FitViewOptions }) {
   const { canvasItems, setCanvasItems, addToCanvas, runWorkflow } = useAssistant();
   const { data: catalog } = useWorkflows();
   const { screenToFlowPosition, getIntersectingNodes, fitView } = useReactFlow<AnyNode>();
@@ -163,13 +208,16 @@ function Canvas({ runs }: { runs: WorkflowRun[] }) {
   const count = derived.length;
   const seen = useRef(0);
   useEffect(() => {
-    if (count > seen.current) {
-      const timer = setTimeout(() => void fitView({ maxZoom: 1, padding: 0.15, duration: 300 }), 50);
-      seen.current = count;
-      return () => clearTimeout(timer);
-    }
+    const grew = count > seen.current;
     seen.current = count;
-  }, [count, fitView]);
+    if (!grew) return;
+    const timer = setTimeout(() => void fitView({ ...fit, duration: 300 }), 50);
+    return () => clearTimeout(timer);
+  }, [count, fit, fitView]);
+
+  useEffect(() => {
+    void fitView({ ...fit, duration: 300 });
+  }, [fit, fitView]);
 
   const edges = useMemo(() => dropEdges(runs, canvasItems), [runs, canvasItems]);
 
@@ -257,7 +305,7 @@ function Canvas({ runs }: { runs: WorkflowRun[] }) {
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
         fitView
-        fitViewOptions={{ maxZoom: 1, padding: 0.15 }}
+        fitViewOptions={fit}
         minZoom={0.2}
         maxZoom={1.5}
         proOptions={{ hideAttribution: true }}
@@ -265,8 +313,8 @@ function Canvas({ runs }: { runs: WorkflowRun[] }) {
         colorMode="dark"
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
-        <Controls position="bottom-right" showInteractive={false} />
       </ReactFlow>
+      <ZoomControls />
 
       {pending && (
         <Paper
@@ -317,66 +365,197 @@ function rectOf(node: AnyNode) {
   return { ...node.position, width: node.measured?.width ?? TILE_WIDTH, height: node.measured?.height ?? 200 };
 }
 
+type View = "chat" | "canvas" | "actions";
+
+const VIEWS: { id: View; label: string; icon: typeof AutoAwesomeIcon }[] = [
+  { id: "chat", label: "Chat", icon: AutoAwesomeIcon },
+  { id: "canvas", label: "Canvas", icon: DashboardOutlinedIcon },
+  { id: "actions", label: "Actions", icon: FormatListBulletedIcon },
+];
+
+function HomeNav({ view, setView, waiting }: { view: View; setView: (v: View) => void; waiting: boolean }) {
+  return (
+    <Stack
+      direction="row"
+      role="tablist"
+      sx={{ ...glass, position: "absolute", top: INSET, left: INSET, zIndex: 6, gap: 1, p: 1, borderRadius: "12px" }}
+    >
+      {VIEWS.map(({ id, label, icon: Icon }) => {
+        const active = view === id;
+        return (
+          <Box
+            key={id}
+            component="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => setView(id)}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.5,
+              height: 34,
+              px: 2,
+              border: 0,
+              borderRadius: "8px",
+              cursor: "pointer",
+              bgcolor: active ? "#1c2738" : "transparent",
+              color: active ? "#d3d8df" : "#a6adb6",
+              font: "inherit",
+              fontSize: 14,
+              fontWeight: 600,
+              lineHeight: "20px",
+            }}
+          >
+            <Icon sx={{ fontSize: 14 }} />
+            {label}
+            {id === "actions" && waiting && (
+              <Box sx={{ width: 6, height: 6, borderRadius: "50%", bgcolor: "error.main", alignSelf: "flex-start", mt: 0.5 }} />
+            )}
+          </Box>
+        );
+      })}
+    </Stack>
+  );
+}
+
+function CanvasHeader({
+  title,
+  scope,
+  setScope,
+  onNew,
+}: {
+  title: string;
+  scope: "thread" | "all";
+  setScope: (s: "thread" | "all") => void;
+  onNew: () => void;
+}) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const choose = (fn: () => void) => () => {
+    fn();
+    setAnchor(null);
+  };
+  return (
+    <Stack
+      direction="row"
+      sx={{ ...glass, position: "absolute", top: INSET, right: INSET, zIndex: 6, gap: 2, p: 1, borderRadius: "8px", alignItems: "center" }}
+    >
+      <Typography
+        noWrap
+        sx={{ maxWidth: 400, px: 0.75, fontSize: 14, lineHeight: "20px", fontWeight: 700, color: "#d3d8df" }}
+      >
+        {title}
+      </Typography>
+      <IconButton size="small" aria-label="Canvas options" onClick={(e) => setAnchor(e.currentTarget)}>
+        <MoreHorizIcon sx={{ fontSize: 20 }} />
+      </IconButton>
+      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+        <MenuItem selected={scope === "thread"} onClick={choose(() => setScope("thread"))}>
+          Show this conversation&apos;s runs
+        </MenuItem>
+        <MenuItem selected={scope === "all"} onClick={choose(() => setScope("all"))}>
+          Show all runs
+        </MenuItem>
+        <MenuItem onClick={choose(onNew)}>New conversation</MenuItem>
+      </Menu>
+    </Stack>
+  );
+}
+
 export default function AssistantCanvas() {
-  const { setOpen, sessionRuns, canvasItems } = useAssistant();
+  const { setOpen, sessionRuns, canvasItems, messages, clear } = useAssistant();
   const { data: allRuns = [] } = useRuns();
   const [scope, setScope] = useState<"thread" | "all">("thread");
+  const [view, setView] = useState<View>("chat");
 
   // The conversation is docked here; the side panel would show it twice.
   useEffect(() => setOpen(false), [setOpen]);
 
   const runs = scope === "thread" ? sessionRuns : allRuns;
   const empty = runs.length === 0 && !canvasItems.some((i) => i.kind === "object");
+  const waiting = allRuns.some((r) => r.status === "awaiting_approval");
+  const title = messages.find((m) => m.role === "user")?.content ?? "New conversation";
+  // Fit the canvas into what the floating panels leave visible.
+  const fit = useMemo<FitViewOptions>(
+    () => ({
+      maxZoom: 1,
+      padding: {
+        top: `${INSET * 2 + NAV_HEIGHT}px`,
+        left: `${view === "canvas" ? INSET * 2 : WINDOW_WIDTH + INSET * 3}px`,
+        right: `${INSET * 2}px`,
+        bottom: `${INSET * 5}px`,
+      },
+    }),
+    [view],
+  );
 
   return (
-    <Stack direction="row" sx={{ height: "100%", minHeight: 0 }}>
-      <Stack sx={{ width: 420, flexShrink: 0, borderRight: 1, borderColor: "divider", minHeight: 0 }}>
-        <Stack direction="row" sx={{ alignItems: "center", gap: 1, px: 2, py: 1.5, borderBottom: 1, borderColor: "divider" }}>
-          <AutoAwesomeIcon sx={{ fontSize: 18, color: "info.main" }} />
-          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-            AI Canvas
+    <Box sx={{ position: "relative", height: "100%", minHeight: 0, overflow: "hidden" }}>
+      <ReactFlowProvider>
+        <Canvas runs={runs} fit={fit} />
+      </ReactFlowProvider>
+
+      <HomeNav view={view} setView={setView} waiting={waiting} />
+      <CanvasHeader title={title} scope={scope} setScope={setScope} onNew={clear} />
+
+      {view !== "canvas" && (
+        <Stack
+          sx={{
+            ...glass,
+            position: "absolute",
+            top: INSET * 2 + NAV_HEIGHT,
+            left: INSET,
+            bottom: INSET,
+            width: WINDOW_WIDTH,
+            zIndex: 6,
+            borderRadius: "12px",
+            overflow: "hidden",
+          }}
+        >
+          <Stack direction="row" sx={{ alignItems: "center", gap: 1, height: 52, px: 1.5, flexShrink: 0 }}>
+            <Typography sx={{ flex: 1, fontSize: 14, fontWeight: 700, color: "#d3d8df", pl: 0.5 }}>
+              {view === "chat" ? "AI Assistant" : "Actions"}
+            </Typography>
+            <IconButton size="small" aria-label="Collapse" onClick={() => setView("canvas")}>
+              <Icons.KeyboardArrowLeft fontSize="small" />
+            </IconButton>
+          </Stack>
+          {view === "chat" ? (
+            <>
+              <Box sx={{ flex: 1, overflow: "auto", minHeight: 0 }}>
+                <ChatThread showRuns={false} />
+              </Box>
+              <PromptBox />
+            </>
+          ) : (
+            <Box sx={{ flex: 1, overflow: "auto", minHeight: 0 }}>
+              <ActionsTab />
+            </Box>
+          )}
+        </Stack>
+      )}
+
+      {empty && (
+        <Stack
+          sx={{
+            position: "absolute",
+            inset: 0,
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 1,
+            textAlign: "center",
+            px: 4,
+            pl: view === "canvas" ? 4 : `${WINDOW_WIDTH + INSET * 2}px`,
+            pointerEvents: "none",
+          }}
+        >
+          <Typography variant="h6">Compose work here</Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 480 }}>
+            Ask the assistant for contacts, companies, events or Gong flows, such as /bio, /events Thursday Night
+            Football in Minnesota or /flows free trial. Their tiles land here. Drop a contact on an event or a flow and
+            an agent gets it done, asking for your approval first.
           </Typography>
         </Stack>
-        <Box sx={{ flex: 1, overflow: "auto", minHeight: 0 }}>
-          <ChatThread showRuns={false} />
-        </Box>
-        <PromptBox />
-      </Stack>
-
-      <Box sx={{ flex: 1, position: "relative", minWidth: 0 }}>
-        <ReactFlowProvider>
-          <Canvas runs={runs} />
-        </ReactFlowProvider>
-        <Stack direction="row" sx={{ position: "absolute", top: 12, right: 12, zIndex: 5, gap: 1 }}>
-          <Button size="small" variant={scope === "thread" ? "primary" : "secondary"} onClick={() => setScope("thread")}>
-            This conversation
-          </Button>
-          <Button size="small" variant={scope === "all" ? "primary" : "secondary"} onClick={() => setScope("all")}>
-            All runs
-          </Button>
-        </Stack>
-        {empty && (
-          <Stack
-            sx={{
-              position: "absolute",
-              inset: 0,
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 1,
-              textAlign: "center",
-              px: 4,
-              pointerEvents: "none",
-            }}
-          >
-            <Typography variant="h6">Compose work here</Typography>
-            <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 480 }}>
-              Ask the assistant for contacts, companies, events or Gong flows, such as /events Thursday Night Football
-              in Minnesota or /flows free trial. Their tiles land here. Drop a contact on an event or a flow and an
-              agent gets it done, asking for your approval first.
-            </Typography>
-          </Stack>
-        )}
-      </Box>
-    </Stack>
+      )}
+    </Box>
   );
 }
