@@ -1,0 +1,50 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: start-workflow
+  description: "Start a catalog or ad-hoc workflow; steps that run or change something wait for approval."
+  version: "0.1.0"
+  tags: [assistant, workflows]
+
+spec:
+  description: >
+    Start a workflow by catalog name, or compose an ad-hoc one from steps
+    (kinds: action, ask, navigate, approval). Templates such as {{ inputs.app }} and
+    {{ steps.<id>.output }} carry values between steps. Steps that run or change
+    something wait for the user's approval in the UI. Returns the run's first status.
+
+  parameters:
+    - name: workflow
+      type: string
+      description: "Catalog workflow name."
+      required: false
+    - name: inputs
+      type: object
+      description: "Workflow inputs as strings."
+      required: false
+    - name: library
+      type: string
+      description: "The library the user is working in."
+      required: false
+    - name: app
+      type: string
+      description: "The app the user is working on, if any."
+      required: false
+    - name: title
+      type: string
+      description: "Title for an ad-hoc workflow."
+      required: false
+    - name: steps
+      type: array
+      description: "Ad-hoc steps."
+      required: false
+
+  timeout_seconds: 60
+
+  impl:
+    kind: python
+    module_path: ./assistant_tools.py
+    class_name: StartWorkflowTool

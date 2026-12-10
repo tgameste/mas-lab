@@ -9,6 +9,7 @@ import { isLabsCatalogPath, scopeHref, useScopeId } from "@/api/scope";
 import { useKinds } from "@/api/items";
 import { restPathForScope } from "@/routes/kinds";
 import { ScopeSelect } from "@/components/ScopeSelect";
+import { AssistantHeaderControls } from "@/components/Assistant/AssistantHeaderControls";
 
 const TopBar = () => {
   const theme = useTheme();
@@ -89,6 +90,8 @@ const TopBar = () => {
           />
         ) : undefined
       }
+      userSection={<AssistantHeaderControls />}
+      useDivider={false}
       position="static"
       sx={{
         height: "48px",

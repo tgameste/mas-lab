@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-contact-bio
           imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:
@@ -63,6 +63,8 @@ spec:
               value: /data/runs
             - name: MAS_CONTROLLER_PORT
               value: "8090"
+            - name: MAS_LIBRARY_PATHS
+              value: /opt/mas-lab/library-cisco-skills
           ports:
             - name: http
               containerPort: 8090

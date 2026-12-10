@@ -1,0 +1,33 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: generate-contact-bios
+  description: "Compact seller-facing bios for up to ten contacts, from the DSC HyperP bio service."
+  version: "0.1.0"
+  tags: [sales, contacts, dsc]
+
+spec:
+  description: >
+    Generate bios for SEVERAL contacts at once (up to 10 emails per call). Returns a
+    compact row per contact (short bio, title, employer, identity confidence, pipeline
+    total) plus `record`, the service's complete JSON (do not show it). Emails beyond
+    the limit are listed in `not_processed`. Use generate-contact-bio for one contact.
+
+  parameters:
+    - name: emails
+      type: array
+      description: "Contact email addresses (1-10). Duplicates are removed."
+      required: true
+      examples: [["jane.doe@example.com", "sam.lee@example.com"]]
+
+  timeout_seconds: 1200
+  read_only: true
+  open_world: true
+
+  impl:
+    kind: python
+    module_path: ./contact_bio_tools.py
+    class_name: GenerateContactBiosTool

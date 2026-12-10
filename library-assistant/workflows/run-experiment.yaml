@@ -1,0 +1,29 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+name: run-experiment
+title: Run an experiment
+description: Run one of a library's experiments once you approve, then summarise the outcome.
+command: /experiment
+requires: [library]
+inputs:
+  - name: library
+    description: The library that holds the experiment.
+  - name: experiment
+    description: The experiment file, relative to the library (see list-experiments).
+    required: true
+steps:
+  - id: run
+    title: Run the experiment
+    kind: action
+    action: run-experiment
+    with: {library: "{{ inputs.library }}", experiment: "{{ inputs.experiment }}"}
+  - id: summary
+    title: Summarise the outcome
+    kind: ask
+    prompt: |
+      The experiment {{ inputs.experiment }} in {{ inputs.library }} finished: {{ steps.run.output }}
+      Say whether it succeeded and what stands out; point to errors if it failed.
+  - id: open
+    title: Open experiments
+    kind: navigate
+    to: "/libraries/{{ inputs.library }}/experiments"

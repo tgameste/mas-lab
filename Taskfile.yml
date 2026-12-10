@@ -496,10 +496,11 @@ tasks:
     summary: |
       Full install: runtime, ctl, library-standard, library-ioa, lab components,
       library-eval, library-lab, library-samples, library-telemetry, library-kg,
+      library-maternal-health, library-contact-bio, library-assistant,
       and the mas-lab meta-package.
       This is not a minimal setup — see docs/packages-reference.md for details.
     cmds:
-      - uv pip install -e runtime -e ctl -e library-standard -e library-ioa -e lab/components/core -e lab/components/bench -e lab/components/controller -e . -e library-eval -e library-lab -e library-samples -e library-telemetry -e library-kg
+      - uv pip install -e runtime -e ctl -e library-standard -e library-ioa -e lab/components/core -e lab/components/bench -e lab/components/controller -e . -e library-eval -e library-lab -e library-samples -e library-telemetry -e library-kg -e library-maternal-health -e library-contact-bio -e library-assistant
 
   docs-gen:
     desc: "Regenerate docs/packages-reference.md, docs/plugins-reference.md, and path snippets."

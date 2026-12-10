@@ -1,0 +1,18 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: lab/v1
+kind: Dataset
+metadata:
+  name: contact-bio-ids
+  description: Three contact emails for the contact-bio agent.
+spec:
+  items:
+    - id: logicom
+      inputs:
+        user: Generate a seller-facing bio for a.christodoulou@logicom.net
+    - id: cisco
+      inputs:
+        user: Generate a seller-facing bio for ankotagi@cisco.com
+    - id: duke
+      inputs:
+        user: Generate a seller-facing bio for jill.boy@duke.edu

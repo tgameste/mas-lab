@@ -25,6 +25,9 @@ COPY library-eval/pyproject.toml library-eval/
 COPY library-ioa/pyproject.toml library-ioa/
 COPY library-telemetry/pyproject.toml library-telemetry/
 COPY library-kg/pyproject.toml library-kg/
+COPY library-maternal-health/pyproject.toml library-maternal-health/
+COPY library-contact-bio/pyproject.toml library-contact-bio/
+COPY library-assistant/pyproject.toml library-assistant/
 COPY lab/components/core/pyproject.toml lab/components/core/
 COPY lab/components/bench/pyproject.toml lab/components/bench/
 COPY lab/components/controller/pyproject.toml lab/components/controller/
@@ -40,6 +43,9 @@ COPY library-eval/ library-eval/
 COPY library-ioa/ library-ioa/
 COPY library-telemetry/ library-telemetry/
 COPY library-kg/ library-kg/
+COPY library-maternal-health/ library-maternal-health/
+COPY library-contact-bio/ library-contact-bio/
+COPY library-assistant/ library-assistant/
 COPY lab/ lab/
 
 # Build-time force-include sources: ctl + lab/components/core force-include

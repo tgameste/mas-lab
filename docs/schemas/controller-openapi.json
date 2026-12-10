@@ -3883,7 +3883,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StartRunRequest"
+                "$ref": "#/components/schemas/mas__lab__controller__routes__runs__StartRunRequest"
               }
             }
           },
@@ -4157,10 +4157,441 @@
           }
         }
       }
+    },
+    "/api/assistant/workflows": {
+      "get": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "List Workflows",
+        "description": "The workflow catalog (every library's ``workflows/*.yaml``) and the actions a step may call.",
+        "operationId": "list_workflows_api_assistant_workflows_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/chat": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Assistant Chat",
+        "description": "Send one message to the assistant. Returns a job_id to poll at /api/jobs/{job_id}.",
+        "operationId": "assistant_chat_api_assistant_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/runs": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Start Run",
+        "description": "Start a catalog workflow, or an ad-hoc one from ``steps``. Write steps wait for approval.",
+        "operationId": "start_run_api_assistant_runs_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/mas__lab__controller__routes__assistant__StartRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "List Runs",
+        "operationId": "list_runs_api_assistant_runs_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Get Run",
+        "operationId": "get_run_api_assistant_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/runs/{run_id}/approve": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Approve Run",
+        "operationId": "approve_run_api_assistant_runs__run_id__approve_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/runs/{run_id}/reject": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Reject Run",
+        "operationId": "reject_run_api_assistant_runs__run_id__reject_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Cancel Run",
+        "operationId": "cancel_run_api_assistant_runs__run_id__cancel_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/runs/{run_id}/retry": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Retry Run",
+        "operationId": "retry_run_api_assistant_runs__run_id__retry_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/notifications": {
+      "get": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "List Notifications",
+        "operationId": "list_notifications_api_assistant_notifications_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistant/notifications/read": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Mark Notifications Read",
+        "operationId": "mark_notifications_read_api_assistant_notifications_read_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AssistantContext": {
+        "properties": {
+          "library": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Library",
+            "default": ""
+          },
+          "app": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "App",
+            "default": ""
+          },
+          "page": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Page",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "AssistantContext"
+      },
       "BenchmarkAnalyzeRequest": {
         "properties": {
           "benchmark_id": {
@@ -4378,6 +4809,75 @@
           "file"
         ],
         "title": "Body_upload_api_uploads_post"
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "context": {
+            "$ref": "#/components/schemas/AssistantContext"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "History",
+            "description": "Earlier turns, oldest first"
+          },
+          "timeout": {
+            "type": "integer",
+            "maximum": 1800.0,
+            "minimum": 10.0,
+            "title": "Timeout",
+            "default": 300
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 20000,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn"
       },
       "CheckItemRequest": {
         "properties": {
@@ -4676,6 +5176,26 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "MarkReadRequest": {
+        "properties": {
+          "run_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Ids"
+          }
+        },
+        "type": "object",
+        "title": "MarkReadRequest"
+      },
       "MultiTurnRequest": {
         "properties": {
           "manifest_yaml": {
@@ -4761,6 +5281,18 @@
         },
         "type": "object",
         "title": "PipelineRunRequest"
+      },
+      "RejectRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "RejectRequest"
       },
       "RenameItemRequest": {
         "properties": {
@@ -5058,81 +5590,6 @@
         ],
         "title": "SavePipelineRequest"
       },
-      "StartRunRequest": {
-        "properties": {
-          "scope": {
-            "type": "string",
-            "title": "Scope"
-          },
-          "kind": {
-            "type": "string",
-            "title": "Kind"
-          },
-          "item": {
-            "type": "string",
-            "title": "Item"
-          },
-          "overlays": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Overlays"
-          },
-          "bind": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bind"
-          },
-          "query": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Query"
-          },
-          "manifest": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Manifest"
-          },
-          "action": {
-            "type": "string",
-            "title": "Action",
-            "default": "run"
-          },
-          "timeout": {
-            "type": "integer",
-            "maximum": 1800.0,
-            "minimum": 1.0,
-            "title": "Timeout",
-            "default": 1800
-          }
-        },
-        "type": "object",
-        "required": [
-          "scope",
-          "kind",
-          "item"
-        ],
-        "title": "StartRunRequest"
-      },
       "UpdateItemRequest": {
         "properties": {
           "manifest": {
@@ -5235,6 +5692,130 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "mas__lab__controller__routes__assistant__StartRunRequest": {
+        "properties": {
+          "workflow": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow",
+            "description": "Catalog workflow name; omit to run 'steps'"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Title",
+            "default": ""
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps",
+            "description": "Ad-hoc steps when no workflow is named"
+          },
+          "inputs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Inputs"
+          },
+          "context": {
+            "$ref": "#/components/schemas/AssistantContext"
+          },
+          "session_id": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Session Id",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "StartRunRequest"
+      },
+      "mas__lab__controller__routes__runs__StartRunRequest": {
+        "properties": {
+          "scope": {
+            "type": "string",
+            "title": "Scope"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "overlays": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Overlays"
+          },
+          "bind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bind"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "default": "run"
+          },
+          "timeout": {
+            "type": "integer",
+            "maximum": 1800.0,
+            "minimum": 1.0,
+            "title": "Timeout",
+            "default": 1800
+          }
+        },
+        "type": "object",
+        "required": [
+          "scope",
+          "kind",
+          "item"
+        ],
+        "title": "StartRunRequest"
       }
     }
   }

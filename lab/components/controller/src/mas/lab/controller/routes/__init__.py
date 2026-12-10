@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from mas.lab.controller.routes import (
     apps,
     artifacts,
+    assistant,
     benchmark,
     choices,
     datasets,
@@ -57,7 +58,15 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(runs.router)
     app.include_router(artifacts.router)
     app.include_router(uploads.router)
+    app.include_router(assistant.router)
+    _install_assistant(app)
     _mark_app_deprecated(app)
+
+
+def _install_assistant(app: FastAPI) -> None:
+    from mas.lab.controller.assistant.chat import install
+
+    install(app)
 
 
 def _iter_api_routes(node) -> list:

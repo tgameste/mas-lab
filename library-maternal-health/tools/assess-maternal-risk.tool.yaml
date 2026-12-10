@@ -1,0 +1,60 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: assess-maternal-risk
+  description: "Contract-orchestrated maternal risk assessment for one clinical event."
+  version: "0.1.0"
+  tags: [maternal-health, risk, fhir]
+
+spec:
+  description: >
+    Run one clinical event through the deterministic Risk Supervisor. It routes the
+    event to the pre-eclampsia, hypertension and cardiovascular risk agents, admits
+    only contract-conformant results, reconciles them, and reports whether a
+    Provider Decision Gate is open. It never changes a classification or notifies
+    a patient; a provider makes that decision.
+
+  parameters:
+    - name: subject
+      type: string
+      description: "FHIR patient reference."
+      required: true
+      examples: ["Patient/1234"]
+    - name: trigger
+      type: string
+      description: "FHIR reference to the triggering resource."
+      required: true
+      examples: ["Observation/9876"]
+    - name: trigger_type
+      type: string
+      description: "What kind of event this is. Defaults to new-clinical-evidence."
+      enum: [new-clinical-evidence, blood-pressure, biomarker]
+    - name: gestational_age
+      type: string
+      description: "Gestational age as weeks and days."
+      examples: ["31w4d"]
+    - name: blood_pressure
+      type: string
+      description: "Systolic/diastolic blood pressure."
+      examples: ["162/108"]
+    - name: heart_rate
+      type: string
+      description: "Heart rate in bpm, if known."
+    - name: plgf
+      type: string
+      description: "PlGF result, if known."
+    - name: uta_pi
+      type: string
+      description: "Uterine artery pulsatility index, if known."
+    - name: current_state
+      type: string
+      description: "Current governed classification. Defaults to LOW."
+      enum: [LOW, PROPOSED_HIGH, HIGH, REJECTED]
+
+  impl:
+    kind: python
+    module_path: ./assess_maternal_risk.py
+    class_name: AssessMaternalRiskTool

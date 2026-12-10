@@ -1,0 +1,17 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+name: project-overview
+title: Project overview
+description: The libraries in this project and what each one is for.
+command: /overview
+steps:
+  - id: libraries
+    title: List libraries
+    kind: action
+    action: list-libraries
+  - id: summary
+    title: Describe the project
+    kind: ask
+    prompt: |
+      Give an overview of this mas-lab project from its libraries, grouped by purpose.
+      Libraries: {{ steps.libraries.output }}

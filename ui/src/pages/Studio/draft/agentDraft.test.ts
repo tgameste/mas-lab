@@ -32,8 +32,6 @@ const AVAILABLE: Available = {
     "library-samples:web-search",
     "library-samples:calc",
     "library-samples:query_graph_database",
-    "library-skills:run-skill-script",
-    "library-skills:skill-access",
   ],
   skills: ["library-samples:answer-formatting", "accord-initiator", "accord-receiver"],
 };
@@ -97,14 +95,12 @@ describe("capability resolution", () => {
     expect(matchRef(AVAILABLE.tools, ["nope"])).toBeUndefined();
   });
 
-  it("adds protocol skills and script tools to the coordinator", () => {
+  it("adds protocol skills without asking the scope for the runtime's skill tools", () => {
     const draft = draftFor("incident-war-room");
     const lead = draft.agents.find((a) => a.role === "coordinator")!;
     const caps = resolvedCapabilities(draft, lead, AVAILABLE);
     expect(caps.skills).toContain("accord-initiator");
-    expect(caps.tools).toEqual(
-      expect.arrayContaining(["library-skills:run-skill-script", "library-skills:skill-access"]),
-    );
+    expect(caps.unresolved).toEqual([]);
     const specialist = draft.agents.find((a) => a.role === "specialist")!;
     expect(resolvedCapabilities(draft, specialist, AVAILABLE).skills).toContain("accord-receiver");
   });

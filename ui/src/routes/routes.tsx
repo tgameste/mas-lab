@@ -29,7 +29,8 @@ import Overlays from "@/pages/Overlays";
 import Overlay from "@/pages/Overlay";
 import Protocols from "@/pages/Protocols";
 import Studio from "@/pages/Studio";
-import { Hub as ProtocolsIcon, AutoAwesomeMosaic as StudioIcon } from "@mui/icons-material";
+import AssistantCanvas from "@/pages/AssistantCanvas";
+import { Hub as ProtocolsIcon, AutoAwesomeMosaic as StudioIcon, AutoAwesome as AssistantIcon } from "@mui/icons-material";
 import Connect from "@/pages/Connect";
 import { LegacyScopeRedirect } from "./LegacyScopeRedirect";
 
@@ -62,6 +63,7 @@ export const PATHS = {
   overlayTab: "/:scopeType/:scope/overlays/:name/:overlayTab",
   protocols: "/:scopeType/:scope/protocols",
   studio: "/:scopeType/:scope/studio",
+  assistantCanvas: "/:scopeType/:scope/assistant",
 };
 
 export { KIND_TO_PATH } from "./kinds";
@@ -107,6 +109,15 @@ export const routes: {
       sideBarProps: {
         title: "Studio",
         icon: StudioIcon,
+      },
+    },
+    {
+      name: "AssistantCanvas",
+      path: PATHS.assistantCanvas,
+      element: <AssistantCanvas />,
+      sideBarProps: {
+        title: "AI Canvas",
+        icon: AssistantIcon,
       },
     },
     {

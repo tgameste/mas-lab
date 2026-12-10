@@ -100,12 +100,6 @@ export const PROTOCOL_SKILLS: Record<Exclude<Protocol, "none">, { initiator: str
   concord: { initiator: "concord-initiator", receiver: "concord-receiver" },
 };
 
-/** Tools the protocol initiator skills call to run their bundled scripts. */
-const PROTOCOL_SCRIPT_NEEDS: CapabilityNeed[] = [
-  { label: "Run skill scripts", kind: "tool", names: ["run-skill-script"] },
-  { label: "Read skill files", kind: "tool", names: ["skill-access"] },
-];
-
 export function slugId(text: string): string {
   return text
     .toLowerCase()
@@ -130,11 +124,9 @@ export function matchRef(refs: string[], names: string[]): string | undefined {
 export function protocolNeeds(protocol: Protocol, role: AgentRole): CapabilityNeed[] {
   if (protocol === "none") return [];
   const skills = PROTOCOL_SKILLS[protocol];
+  // The runtime adds the skill-reading and script tools itself for any agent with skills.
   if (role === "coordinator") {
-    return [
-      { label: `${protocol.toUpperCase()} initiator`, kind: "skill", names: [skills.initiator] },
-      ...PROTOCOL_SCRIPT_NEEDS,
-    ];
+    return [{ label: `${protocol.toUpperCase()} initiator`, kind: "skill", names: [skills.initiator] }];
   }
   return [{ label: `${protocol.toUpperCase()} receiver`, kind: "skill", names: [skills.receiver] }];
 }

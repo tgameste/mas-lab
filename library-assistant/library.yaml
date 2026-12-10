@@ -1,0 +1,24 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# MAS Library Metadata — Assistant
+# See docs/schemas/library.schema.yaml for the full schema.
+
+apiVersion: mas/v1
+kind: Library
+
+name: assistant
+description: >
+  The mas-lab AI Assistant. It answers questions about the project (libraries, apps,
+  tools, experiments, jobs) and drives workflows: catalog workflows from any library's
+  workflows/ folder, or ad-hoc ones it composes. Steps that run or change something wait
+  for a person's approval in the UI.
+version: "0.1.0"
+
+apps:
+  lab-assistant: apps/lab-assistant
+
+tools:
+  project-query: tools/project-query.tool.yaml
+  list-workflows: tools/list-workflows.tool.yaml
+  start-workflow: tools/start-workflow.tool.yaml
+  workflow-status: tools/workflow-status.tool.yaml

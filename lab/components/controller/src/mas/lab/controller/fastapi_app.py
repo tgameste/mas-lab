@@ -20,6 +20,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from mas.lab.controller.assistant.chat import IN_PROCESS_SCOPE_KEY
 from mas.lab.controller.constants import LIBRARIES_DIR, MAS_LAB_ROOT
 from mas.lab.controller.deps import _manifest_store, get_manifest_store
 from mas.lab.controller.jobs import Job, JobStatus, _jobs
@@ -56,7 +57,7 @@ class BearerTokenMiddleware(BaseHTTPMiddleware):
         self._token = token
 
     async def dispatch(self, request: Request, call_next):
-        if request.url.path in _OPEN_PATHS or request.method == "OPTIONS":
+        if request.url.path in _OPEN_PATHS or request.method == "OPTIONS" or request.scope.get(IN_PROCESS_SCOPE_KEY):
             return await call_next(request)
         header = request.headers.get("authorization") or ""
         scheme, _, offered = header.partition(" ")

@@ -1,0 +1,214 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+"""The controller operations a workflow step may call.
+
+Each action goes through the controller's own HTTP routes in-process, so it gets the same
+validation and secret refusal as a call from the UI. ``writes`` actions run or change
+something; the engine holds every one of them for a person's approval.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable
+from urllib.parse import quote
+
+import httpx
+
+TERMINAL_JOB_STATES = {"completed", "failed", "cancelled", "timeout", "interrupted"}
+JOB_POLL_SECONDS = 1.0
+MAX_TEXT = 8_000
+
+
+class ActionError(RuntimeError):
+    """An action could not be carried out; the message is safe to show."""
+
+
+class ControllerApi:
+    """Calls the controller's routes in-process. Path segments are always quoted."""
+
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        self._client = client
+
+    @staticmethod
+    def path(template: str, **segments: str) -> str:
+        return template.format(**{k: quote(str(v), safe="") for k, v in segments.items()})
+
+    async def call(self, method: str, path: str, body: dict | None = None) -> Any:
+        response = await self._client.request(method, path, json=body)
+        if response.status_code >= 400:
+            try:
+                detail = response.json().get("detail")
+            except ValueError:
+                detail = response.text[:300]
+            raise ActionError(f"{method} {path} failed ({response.status_code}): {detail}")
+        return response.json() if response.content else None
+
+    async def wait_for_job(self, job_id: str, timeout_s: float) -> dict[str, Any]:
+        deadline = time.monotonic() + timeout_s
+        while True:
+            job = await self.call("GET", self.path("/api/jobs/{job_id}", job_id=job_id))
+            status = str(job.get("status", ""))
+            if status in TERMINAL_JOB_STATES:
+                return _job_view(job)
+            if time.monotonic() > deadline:
+                return {**_job_view(job), "status": "still-running", "note": f"not finished after {int(timeout_s)}s"}
+            await asyncio.sleep(JOB_POLL_SECONDS)
+
+
+async def _finished(api: ControllerApi, job_id: str, timeout_s: float) -> dict[str, Any]:
+    """Wait for a job the workflow started; a job that did not complete fails the step."""
+    view = await api.wait_for_job(job_id, timeout_s)
+    if view["status"] != "completed":
+        job = await api.call("GET", api.path("/api/jobs/{job_id}", job_id=job_id))
+        last_line = next((ln for ln in reversed((job.get("stderr") or "").splitlines()) if ln.strip()), "")
+        detail = "; ".join(p for p in (view["error"], last_line.strip()[:500]) if p)
+        raise ActionError(f"job {job_id} {view['status']}" + (f": {detail}" if detail else ""))
+    return view
+
+
+def _job_view(job: dict[str, Any]) -> dict[str, Any]:
+    view = {
+        "job_id": job.get("id") or job.get("job_id"),
+        "status": job.get("status"),
+        "response": (job.get("response") or "")[-MAX_TEXT:],
+        "error": job.get("error_message") or job.get("error") or "",
+    }
+    output = (job.get("stdout") or "").strip()
+    if output and not view["response"]:
+        view["output_tail"] = output[-MAX_TEXT:]
+    return view
+
+
+Handler = Callable[[ControllerApi, dict[str, Any]], Awaitable[Any]]
+
+
+@dataclass(frozen=True)
+class Action:
+    name: str
+    description: str
+    handler: Handler
+    params: tuple[str, ...] = ()
+    optional: tuple[str, ...] = field(default=())
+    writes: bool = False
+
+    def check_args(self, args: dict[str, Any]) -> dict[str, Any]:
+        unknown = set(args) - set(self.params) - set(self.optional)
+        if unknown:
+            raise ActionError(f"{self.name}: unknown argument(s) {', '.join(sorted(unknown))}")
+        missing = [p for p in self.params if args.get(p) in (None, "")]
+        if missing:
+            raise ActionError(f"{self.name}: missing {', '.join(missing)}")
+        return args
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "description": self.description,
+            "params": list(self.params),
+            "optional": list(self.optional),
+            "writes": self.writes,
+        }
+
+
+async def _list_libraries(api: ControllerApi, args: dict[str, Any]) -> Any:
+    body = await api.call("GET", "/api/libraries")
+    return [{"name": lib.get("name"), "description": lib.get("description", "")} for lib in body.get("libraries", [])]
+
+
+async def _app_entries(api: ControllerApi, library: str) -> dict[str, Any]:
+    body = await api.call("GET", api.path("/api/libraries/{library}/apps", library=library))
+    return body.get("mas_resources") or {}
+
+
+async def _list_apps(api: ControllerApi, args: dict[str, Any]) -> Any:
+    entries = await _app_entries(api, args["library"])
+    return [
+        {"name": name, "path": entry.get("path"), "agents": sorted((entry.get("agents") or {}).keys())}
+        for name, entry in sorted(entries.items())
+    ]
+
+
+async def _get_app(api: ControllerApi, args: dict[str, Any]) -> Any:
+    body = await api.call(
+        "GET", api.path("/api/libraries/{library}/apps/{app}", library=args["library"], app=args["app"])
+    )
+    return {"app": body.get("mas_name"), "mas_yaml": body.get("mas_yaml", ""), "agents": body.get("agents") or {}}
+
+
+async def _list_tools(api: ControllerApi, args: dict[str, Any]) -> Any:
+    body = await api.call("GET", api.path("/api/libraries/{library}/tools", library=args["library"]))
+    tools = body.get("tools", body) if isinstance(body, dict) else body
+    return [{"name": t.get("name"), "description": (t.get("description") or "")[:300]} for t in tools or []]
+
+
+async def _list_experiments(api: ControllerApi, args: dict[str, Any]) -> Any:
+    return await api.call("GET", api.path("/api/libraries/{library}/experiments", library=args["library"]))
+
+
+async def _validate_app(api: ControllerApi, args: dict[str, Any]) -> Any:
+    app = await _get_app(api, args)
+    path = api.path("/api/libraries/{library}/validate", library=args["library"])
+    results = {"mas.yaml": await api.call("POST", path, {"manifest_yaml": app["mas_yaml"]})}
+    for name, text in sorted(app["agents"].items()):
+        results[name] = await api.call("POST", path, {"manifest_yaml": text})
+    return {"valid": all(r.get("valid") for r in results.values()), "files": results}
+
+
+async def _run_app(api: ControllerApi, args: dict[str, Any]) -> Any:
+    entries = await _app_entries(api, args["library"])
+    entry = entries.get(args["app"])
+    if entry is None:
+        raise ActionError(f"no app {args['app']!r} in library {args['library']!r}")
+    timeout = int(args.get("timeout") or 300)
+    job = await api.call(
+        "POST",
+        api.path("/api/libraries/{library}/run-mas", library=args["library"]),
+        {"mas_path": entry.get("path") or f"apps/{args['app']}/mas.yaml", "query": args["query"], "timeout": timeout},
+    )
+    return await _finished(api, job["job_id"], timeout + 30)
+
+
+async def _run_experiment(api: ControllerApi, args: dict[str, Any]) -> Any:
+    job = await api.call(
+        "POST",
+        api.path("/api/libraries/{library}/experiment/run", library=args["library"]),
+        {"experiment_yaml": args["experiment"]},
+    )
+    return await _finished(api, job["job_id"], float(args.get("timeout") or 1800))
+
+
+async def _get_job(api: ControllerApi, args: dict[str, Any]) -> Any:
+    return _job_view(await api.call("GET", api.path("/api/jobs/{job_id}", job_id=args["job_id"])))
+
+
+ACTIONS: dict[str, Action] = {
+    a.name: a
+    for a in (
+        Action("list-libraries", "List the libraries in the project", _list_libraries),
+        Action("list-apps", "List the apps in a library", _list_apps, ("library",)),
+        Action("get-app", "Read an app's manifest and agent files", _get_app, ("library", "app")),
+        Action("list-tools", "List the tools a library provides", _list_tools, ("library",)),
+        Action("list-experiments", "List a library's experiments", _list_experiments, ("library",)),
+        Action("validate-app", "Validate an app's manifest and agents", _validate_app, ("library", "app")),
+        Action("get-job", "Read the status and output of a job", _get_job, ("job_id",)),
+        Action(
+            "run-app",
+            "Run an app with one query and wait for its answer",
+            _run_app,
+            ("library", "app", "query"),
+            ("timeout",),
+            writes=True,
+        ),
+        Action(
+            "run-experiment",
+            "Run an experiment and wait for it to finish",
+            _run_experiment,
+            ("library", "experiment"),
+            ("timeout",),
+            writes=True,
+        ),
+    )
+}
