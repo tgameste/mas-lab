@@ -98,24 +98,18 @@ def test_tools_drive_the_engine_from_a_worker_thread(tools, monkeypatch):
         listed = tools.ListWorkflowsTool().call_tool("list-workflows", {})
         assert "run-app" in {w["name"] for w in listed["workflows"]}
 
+        # start-workflow returns the settled run, so the model never reports a state it did not see
         started = tools.StartWorkflowTool().call_tool("start-workflow", {"workflow": "project-overview"})
-        for _ in range(200):
-            status = tools.WorkflowStatusTool().call_tool("workflow-status", {"run_id": started["run_id"]})
-            if status["status"] == "completed":
-                break
-            threading.Event().wait(0.01)
-        assert status["status"] == "completed" and status["summary"] == "summary"
+        assert started["status"] == "completed" and started["summary"] == "summary"
+        status = tools.WorkflowStatusTool().call_tool("workflow-status", {"run_id": started["run_id"]})
+        assert status["status"] == "completed"
 
         gated = tools.StartWorkflowTool().call_tool(
             "start-workflow", {"workflow": "run-app", "library": "samples", "app": "qa", "inputs": {"query": "hi"}}
         )
-        for _ in range(200):
-            gated = tools.WorkflowStatusTool().call_tool("workflow-status", {"run_id": gated["run_id"]})
-            if gated["status"] != "running":
-                break
-            threading.Event().wait(0.01)
         # validate-app hits the fake controller's 404 first, so the run fails before the gated step
-        assert gated["status"] == "failed"
+        assert gated["status"] == "failed" and gated["steps"][1]["status"] == "pending"
+        assert gated["steps"][0]["error"] and "never say a failed step succeeded" in gated["note"]
 
         missing = tools.StartWorkflowTool().call_tool(
             "start-workflow", {"workflow": "run-app", "inputs": {"query": "q"}}

@@ -9,6 +9,7 @@ reaches the controller's workflow engine on its event loop.
 from __future__ import annotations
 
 import json
+import time
 from typing import Any, Callable, Dict, List
 
 from mas.runtime.contracts import ToolContract
@@ -60,12 +61,18 @@ def run_view(run: Dict[str, Any]) -> Dict[str, Any]:
             }
             for s in run["steps"]
         ],
-        "note": (
-            "Waiting for the user's approval in the Actions tab. Tell them what is waiting; do not retry."
-            if run["status"] == "awaiting_approval"
-            else None
-        ),
+        "note": NOTES.get(run["status"]),
     }
+
+
+NOTES = {
+    "awaiting_approval": "Waiting for the user's approval in the Actions tab. Tell them what is waiting; do not retry.",
+    "running": "Still running; its progress shows on the canvas. Do not guess how it ends.",
+    "failed": "The run failed. Tell the user the error as given; never say a failed step succeeded.",
+}
+# How long start-workflow waits for a run to reach approval, an end, or a failure (the tool times out at 60s).
+SETTLE_SECONDS = 30
+SETTLE_POLL_SECONDS = 0.5
 
 
 def _context(arguments: Dict[str, Any]) -> Dict[str, str]:
@@ -154,7 +161,7 @@ class StartWorkflowTool(ToolContract):
                     "catalog workflow fits. Steps are {id, title, kind: action|ask|navigate|approval, action, "
                     "with, prompt, to, message}; templates like {{ inputs.app }} or {{ steps.<id>.output }} "
                     "carry values between steps. Steps that run or change something wait for the user's "
-                    "approval. Returns the run's first status."
+                    "approval. Returns the run once it waits for approval, ends or fails (or after 30s)."
                 ),
                 "parameters": {
                     "type": "object",
@@ -194,7 +201,12 @@ class StartWorkflowTool(ToolContract):
                     raise ValueError("needs: workflow or steps")
                 return run.to_dict()
 
-            return run_view(manager.call_soon(start))
+            run = manager.call_soon(start)
+            deadline = time.monotonic() + SETTLE_SECONDS
+            while run["status"] == "running" and time.monotonic() < deadline:
+                time.sleep(SETTLE_POLL_SECONDS)
+                run = manager.call_soon(lambda: manager.get(run["id"]).to_dict())
+            return run_view(run)
 
         return _guard(go)
 
