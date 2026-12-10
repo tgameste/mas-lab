@@ -85,12 +85,13 @@ class Step(BaseModel):
 
 
 class Accepts(BaseModel):
-    """A drop on the canvas that starts this workflow: an ``object`` dropped onto an ``onto`` object."""
+    """The canvas objects that start this workflow: an ``object`` dropped onto an ``onto`` object, or one
+    ``object`` on its own when there is no ``onto``."""
 
     model_config = ConfigDict(extra="forbid")
 
     object: str = Field(pattern=TYPE_PATTERN)
-    onto: str = Field(pattern=TYPE_PATTERN)
+    onto: Optional[str] = Field(default=None, pattern=TYPE_PATTERN)
 
 
 class Workflow(BaseModel):

@@ -144,6 +144,30 @@ def test_a_drop_starts_the_workflow_that_accepts_it(client, monkeypatch):
     assert done["drop"]["subject"]["title"] == "Ann Bee" and done["objects"] == []
 
 
+def test_a_tile_on_its_own_starts_the_workflow_that_accepts_it(client):
+    from mas.lab.controller.assistant import chat
+
+    events = {
+        "name": "events-for",
+        "title": "Find events for them",
+        "accepts": {"object": "contact"},
+        "steps": [{"id": "go", "title": "Open", "kind": "navigate", "to": "/events/{{ objects.subject.id }}"}],
+    }
+    (chat.library_roots()["demo"] / "workflows" / "events-for.yaml").write_text(yaml.safe_dump(events))
+    summary = next(w for w in client.get("/api/assistant/workflows").json()["workflows"] if w["name"] == "events-for")
+    assert summary["accepts"] == {"object": "contact", "onto": None}
+
+    dropped = client.post(
+        "/api/assistant/runs", json={"workflow": "events-for", "drop": {"subject": CONTACT, "target": EVENT}}
+    )
+    assert dropped.status_code == 400 and "takes one contact" in dropped.json()["detail"]
+    run = client.post("/api/assistant/runs", json={"workflow": "events-for", "drop": {"subject": CONTACT}})
+    assert run.status_code == 201, run.text
+    done = _wait(client, run.json()["id"], "completed", "failed")
+    assert done["steps"][0]["output"] == {"route": "/events/a@b.co"}
+    assert set(done["drop"]) == {"subject"}
+
+
 def test_a_conversation_keeps_its_canvas(client):
     items = [
         {"id": "contact/a@b.co", "kind": "object", "object": CONTACT, "x": 10, "y": 20},

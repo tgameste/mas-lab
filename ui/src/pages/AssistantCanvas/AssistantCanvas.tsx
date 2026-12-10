@@ -24,13 +24,27 @@ import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import RemoveIcon from "@mui/icons-material/Remove";
-import { Box, Button, IconButton, Icons, Menu, MenuItem, Paper, Stack, Typography } from "@open-ui-kit/core";
+import {
+  Box,
+  Button,
+  Divider,
+  IconButton,
+  Icons,
+  ListSubheader,
+  Menu,
+  MenuItem,
+  Paper,
+  Stack,
+  Typography,
+} from "@open-ui-kit/core";
 
 import { ChatThread, ObjectTile, PromptBox, RunCard, TILE_WIDTH, useAssistant } from "@/components/Assistant";
 import { ActionsTab } from "@/components/Assistant/ActionsTab";
 import {
+  dropHints,
   dropWorkflows,
   OBJECT_MIME,
+  tileWorkflows,
   useRuns,
   useWorkflows,
   type CanvasItem,
@@ -44,7 +58,10 @@ const GAP = 48;
 const COLUMNS = 3;
 
 type RunNode = Node<{ run: WorkflowRun; onAdd: (o: CanvasObject) => void }, "run">;
-type ObjectNode = Node<{ object: CanvasObject; highlight: boolean; onRemove: (id: string) => void }, "object">;
+type ObjectNode = Node<
+  { object: CanvasObject; highlight: boolean; onRemove: (id: string) => void; onAsk: (o: CanvasObject) => void },
+  "object"
+>;
 type AnyNode = RunNode | ObjectNode;
 
 const hidden = { opacity: 0, pointerEvents: "none" } as const;
@@ -98,11 +115,79 @@ function RunNodeView({ data }: NodeProps<RunNode>) {
   );
 }
 
+function TileActions({ id, object, onAsk }: { id: string; object: CanvasObject; onAsk: (o: CanvasObject) => void }) {
+  const { runWorkflow, setCanvasItems } = useAssistant();
+  const { data: catalog } = useWorkflows();
+  const { getNode } = useReactFlow<AnyNode>();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [busy, setBusy] = useState(false);
+  const workflows = catalog?.workflows ?? [];
+  const starts = tileWorkflows(workflows, object);
+  const hints = dropHints(workflows, object);
+
+  const start = async (workflow: WorkflowSummary) => {
+    setAnchor(null);
+    setBusy(true);
+    const run = await runWorkflow(workflow.name, {}, { subject: object });
+    setBusy(false);
+    const at = getNode(id)?.position;
+    if (run && at) {
+      const item = { id: run.id, kind: "run" as const, run_id: run.id, x: at.x + TILE_WIDTH + 96, y: at.y };
+      setCanvasItems((items) => [...items.filter((i) => i.id !== run.id), item]);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        className="nodrag"
+        size="small"
+        variant="secondary"
+        disabled={busy}
+        aria-label={`Actions for ${object.title}`}
+        endIcon={<Icons.KeyboardArrowDown fontSize="small" />}
+        onClick={(e) => setAnchor(e.currentTarget)}
+      >
+        {busy ? "Starting…" : "Actions"}
+      </Button>
+      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
+        {starts.length > 0 && <ListSubheader>Start</ListSubheader>}
+        {starts.map((w) => (
+          <MenuItem key={w.name} onClick={() => void start(w)}>
+            {w.title}
+          </MenuItem>
+        ))}
+        {starts.length > 0 && <Divider />}
+        <MenuItem
+          onClick={() => {
+            setAnchor(null);
+            onAsk(object);
+          }}
+        >
+          Ask the assistant about this
+        </MenuItem>
+        {hints.length > 0 && <Divider />}
+        {hints.length > 0 && <ListSubheader>On the canvas</ListSubheader>}
+        {hints.map(({ workflow, hint }) => (
+          <MenuItem key={`${workflow.name}:${hint}`} disabled>
+            {hint}: {workflow.title}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
+}
+
 function ObjectNodeView({ id, data }: NodeProps<ObjectNode>) {
   return (
     <Box sx={{ position: "relative" }}>
       <Handle type="source" position={Position.Right} style={hidden} isConnectable={false} />
-      <ObjectTile object={data.object} draggable={false} highlight={data.highlight} />
+      <ObjectTile
+        object={data.object}
+        draggable={false}
+        highlight={data.highlight}
+        actions={<TileActions id={id} object={data.object} onAsk={data.onAsk} />}
+      />
       <IconButton
         className="nodrag"
         size="small"
@@ -149,11 +234,9 @@ export function layoutRuns(runs: WorkflowRun[]): RunNode[] {
 export function dropEdges(runs: WorkflowRun[], items: CanvasItem[]): Edge[] {
   const placed = new Set(items.filter((i) => i.kind === "object").map((i) => i.id));
   return runs.flatMap((run) =>
-    run.drop?.subject && run.drop.target
-      ? [run.drop.subject.key, run.drop.target.key]
-          .filter((key) => placed.has(key))
-          .map((key) => ({ id: `${key}->${run.id}`, source: key, target: run.id, animated: run.status === "running" }))
-      : [],
+    [run.drop?.subject?.key, run.drop?.target?.key]
+      .filter((key): key is string => Boolean(key) && placed.has(key as string))
+      .map((key) => ({ id: `${key}->${run.id}`, source: key, target: run.id, animated: run.status === "running" })),
   );
 }
 
@@ -164,7 +247,7 @@ interface PendingDrop {
   workflows: WorkflowSummary[];
 }
 
-function Canvas({ runs, fit }: { runs: WorkflowRun[]; fit: FitViewOptions }) {
+function Canvas({ runs, fit, onAsk }: { runs: WorkflowRun[]; fit: FitViewOptions; onAsk: (o: CanvasObject) => void }) {
   const { canvasItems, setCanvasItems, addToCanvas, runWorkflow } = useAssistant();
   const { data: catalog } = useWorkflows();
   const { screenToFlowPosition, getIntersectingNodes, fitView } = useReactFlow<AnyNode>();
@@ -188,10 +271,10 @@ function Canvas({ runs, fit }: { runs: WorkflowRun[]; fit: FitViewOptions }) {
         id: i.id,
         type: "object",
         position: { x: i.x, y: i.y },
-        data: { object: i.object, highlight: hover === i.id, onRemove: remove },
+        data: { object: i.object, highlight: hover === i.id, onRemove: remove, onAsk },
       }));
     return [...objectNodes, ...runNodes];
-  }, [runs, canvasItems, hover, addToCanvas, remove]);
+  }, [runs, canvasItems, hover, addToCanvas, remove, onAsk]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<AnyNode>([]);
   useEffect(() => {
@@ -462,7 +545,7 @@ function CanvasHeader({
 }
 
 export default function AssistantCanvas() {
-  const { setOpen, sessionRuns, canvasItems, messages, clear } = useAssistant();
+  const { setOpen, sessionRuns, canvasItems, messages, clear, setDraft } = useAssistant();
   const { data: allRuns = [] } = useRuns();
   const [scope, setScope] = useState<"thread" | "all">("thread");
   const [view, setView] = useState<View>("chat");
@@ -474,6 +557,13 @@ export default function AssistantCanvas() {
   const empty = runs.length === 0 && !canvasItems.some((i) => i.kind === "object");
   const waiting = allRuns.some((r) => r.status === "awaiting_approval");
   const title = messages.find((m) => m.role === "user")?.content ?? "New conversation";
+  const ask = useCallback(
+    (object: CanvasObject) => {
+      setDraft(`About the ${object.type} ${object.title} (${object.key}): `);
+      setView("chat");
+    },
+    [setDraft],
+  );
   // Fit the canvas into what the floating panels leave visible.
   const fit = useMemo<FitViewOptions>(
     () => ({
@@ -491,7 +581,7 @@ export default function AssistantCanvas() {
   return (
     <Box sx={{ position: "relative", height: "100%", minHeight: 0, overflow: "hidden" }}>
       <ReactFlowProvider>
-        <Canvas runs={runs} fit={fit} />
+        <Canvas runs={runs} fit={fit} onAsk={ask} />
       </ReactFlowProvider>
 
       <HomeNav view={view} setView={setView} waiting={waiting} />

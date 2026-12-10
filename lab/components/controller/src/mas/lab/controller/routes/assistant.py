@@ -69,7 +69,7 @@ class CanvasObject(BaseModel):
 
 class Drop(BaseModel):
     subject: CanvasObject
-    target: CanvasObject
+    target: Optional[CanvasObject] = None
 
 
 class CanvasItem(BaseModel):
@@ -173,7 +173,7 @@ async def start_run(req: StartRunRequest):
                 inputs=req.inputs,
                 context=context,
                 session_id=req.session_id,
-                drop=req.drop.model_dump() if req.drop else None,
+                drop=req.drop.model_dump(exclude_none=True) if req.drop else None,
             )
         elif req.drop:
             raise WorkflowError("dropped objects start a catalog workflow that accepts them")

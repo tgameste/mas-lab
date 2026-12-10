@@ -32,7 +32,8 @@ export interface WorkflowSummary {
   steps: { id: string; title: string; kind: StepKind; writes: boolean }[];
   library: string;
   /** A drop workflow starts when an object of type `object` is dropped onto one of type `onto`. */
-  accepts?: { object: string; onto: string } | null;
+  /** The canvas objects that start it: an ``object`` dropped onto an ``onto``, or one ``object`` on its own. */
+  accepts?: { object: string; onto?: string | null } | null;
 }
 
 /** A sales or marketing thing a tool returned: a contact, company, event, Gong flow, offer… */
@@ -57,7 +58,7 @@ export interface CanvasItem {
 
 export interface Drop {
   subject: CanvasObject;
-  target: CanvasObject;
+  target?: CanvasObject;
 }
 
 /** Drag payload type for object tiles. */
@@ -189,6 +190,26 @@ export function saveCanvas(sessionId: string, items: CanvasItem[]) {
 /** Workflows that start when `subject` is dropped onto `target`. */
 export function dropWorkflows(workflows: WorkflowSummary[], subject: CanvasObject, target: CanvasObject) {
   return workflows.filter((w) => w.accepts?.object === subject.type && w.accepts?.onto === target.type);
+}
+
+/** Workflows that start from this one tile. */
+export function tileWorkflows(workflows: WorkflowSummary[], object: CanvasObject) {
+  return workflows.filter((w) => w.accepts?.object === object.type && !w.accepts.onto);
+}
+
+/** What this tile can be dropped on, or have dropped on it, and the workflow that drop starts. */
+export function dropHints(workflows: WorkflowSummary[], object: CanvasObject) {
+  return workflows.flatMap((w) => {
+    const a = w.accepts;
+    if (!a?.onto) return [];
+    if (a.object === object.type) return [{ workflow: w, hint: `Drop it on ${article(a.onto)}` }];
+    if (a.onto === object.type) return [{ workflow: w, hint: `Drop ${article(a.object)} on it` }];
+    return [];
+  });
+}
+
+function article(type: string) {
+  return `${/^[aeiou]/.test(type) ? "an" : "a"} ${type}`;
 }
 
 export function fetchRuns() {

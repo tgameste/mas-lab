@@ -71,8 +71,14 @@ def test_every_shipped_workflow_is_valid_and_drops_are_typed():
     catalog, problems = load_catalog({"gtm-demo": ROOT})
     assert problems == []
     assert set(catalog) == {p.stem for p in (ROOT / "workflows").glob("*.yaml")}
-    drops = {(w.accepts.object, w.accepts.onto): w.name for w in catalog.values() if w.accepts}
-    assert drops == {("contact", "event"): "offer-event-tickets", ("contact", "flow"): "enroll-in-gong-flow"}
+    accepts = sorted((w.accepts.object, w.accepts.onto or "", w.name) for w in catalog.values() if w.accepts)
+    assert accepts == [
+        ("company", "", "events-for-company"),
+        ("contact", "", "events-for-contact"),
+        ("contact", "", "flows-for-contact"),
+        ("contact", "event", "offer-event-tickets"),
+        ("contact", "flow", "enroll-in-gong-flow"),
+    ]
     bio, bio_problems = load_catalog({"contact-bio": CONTACT_BIO})
     assert bio_problems == [] and bio["contact-bio"].command == "/bio"
 

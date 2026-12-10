@@ -394,17 +394,20 @@ class RunManager:
 
 
 def _check_drop(workflow: Workflow, drop: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """A drop workflow needs its subject and target objects, of the types it accepts; others take none."""
+    """A workflow that accepts objects needs them, of the types it accepts; others take none."""
     accepts = workflow.accepts
     if accepts is None:
         if drop:
             raise WorkflowError(f"workflow {workflow.name!r} does not take dropped objects")
         return {}
-    for role, wanted in (("subject", accepts.object), ("target", accepts.onto)):
+    roles = {"subject": accepts.object, **({"target": accepts.onto} if accepts.onto else {})}
+    for role, wanted in roles.items():
         got = (drop.get(role) or {}).get("type")
         if got != wanted:
             raise WorkflowError(f"workflow {workflow.name!r} needs a {wanted} as its {role}, got {got or 'nothing'}")
-    return {"subject": drop["subject"], "target": drop["target"]}
+    if not accepts.onto and drop.get("target"):
+        raise WorkflowError(f"workflow {workflow.name!r} takes one {accepts.object}, not a drop onto another object")
+    return {role: drop[role] for role in roles}
 
 
 def _notice(run: WorkflowRun) -> str:

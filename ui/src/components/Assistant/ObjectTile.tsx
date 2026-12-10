@@ -100,6 +100,7 @@ export function ObjectTile({
   draggable = true,
   highlight = false,
   onAdd,
+  actions,
 }: {
   object: CanvasObject;
   /** HTML drag (chat, run cards). Canvas nodes move with the canvas's own drag instead. */
@@ -107,6 +108,8 @@ export function ObjectTile({
   /** Something is being dragged over this tile and it can take the drop. */
   highlight?: boolean;
   onAdd?: (object: CanvasObject) => void;
+  /** More buttons for the tile's button row. */
+  actions?: React.ReactNode;
 }) {
   const { fields } = object;
   const bodyKey = VIEWS[object.type]?.body;
@@ -244,6 +247,7 @@ export function ObjectTile({
         <Button size="small" variant="outlined" startIcon={<ContentCopyIcon fontSize="small" />} onClick={copy}>
           {copied ? "Copied" : "Copy"}
         </Button>
+        {actions}
       </Stack>
     </Box>
   );
