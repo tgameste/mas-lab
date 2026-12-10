@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mas-lab-ui
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-ui
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mas-lab-ui
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mas-lab-ui
+        app.kubernetes.io/part-of: mas-lab
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: containers-cisco-com
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ui
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-ui
+          imagePullPolicy: Always
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              mkdir -p /tmp/client_body /tmp/proxy /tmp/fastcgi /tmp/uwsgi /tmp/scgi
+              exec nginx -g 'daemon off;'
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mas-lab-ui
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-ui
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  selector:
+    app.kubernetes.io/name: mas-lab-ui
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mas-lab-ui
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-ui
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  host: iofa-ai-iofa-infra-rtp.cloudapps.cisco.com
+  to:
+    kind: Service
+    name: mas-lab-ui
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
