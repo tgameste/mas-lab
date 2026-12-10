@@ -22,13 +22,6 @@ spec:
   observability:
     - native:
         path: traces/events.jsonl
-    - otel:
-        otlp_endpoint: https://ingest.us1.observability.splunkcloud.com/v2/trace/otlp
-        app_name: contact-bio-agent
-        realtime: true
-        headers:
-          X-SF-Token:
-            secret: splunk-access-token
   context:
     intent: Generate seller-facing bios for business contacts from their email address.
     role: |
