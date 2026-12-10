@@ -12,6 +12,7 @@ import httpx
 from fastapi import FastAPI
 from mas.lab.controller.assistant.actions import ActionError
 from mas.lab.controller.assistant.engine import RunManager, WorkflowRun, get_manager, set_manager
+from mas.lab.controller.assistant.objects import ObjectSource, load_sources
 from mas.lab.controller.assistant.workflows import Workflow, load_catalog
 from mas.runtime.spec.yaml_errors import safe_yaml_load
 
@@ -54,6 +55,10 @@ def library_roots() -> dict[str, Path]:
 
 def catalog() -> tuple[dict[str, Workflow], list[str]]:
     return load_catalog(library_roots())
+
+
+def object_sources() -> list[ObjectSource]:
+    return load_sources(library_roots())[0]
 
 
 def with_context(message: str, context: dict[str, Any]) -> str:

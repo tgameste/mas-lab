@@ -28,6 +28,8 @@ contact-bio = "mas.library.contact_bio"
 include = [
   "apps",
   "tools",
+  "objects",
+  "workflows",
   "library.yaml",
   "src/mas",
   "README.md",
@@ -39,4 +41,6 @@ packages = ["src/mas"]
 [tool.hatch.build.targets.wheel.force-include]
 "apps" = "src/mas/library/contact_bio/apps"
 "tools" = "src/mas/library/contact_bio/tools"
+"objects" = "src/mas/library/contact_bio/objects"
+"workflows" = "src/mas/library/contact_bio/workflows"
 "library.yaml" = "src/mas/library/contact_bio/library.yaml"

@@ -34,6 +34,7 @@ StepStatus = Literal["pending", "running", "awaiting_approval", "completed", "fa
 Origin = Literal["user", "assistant"]
 
 MAX_RUNS = 200
+MAX_CANVASES = 200
 NOTIFY_ON = {"awaiting_approval", "completed", "failed"}
 
 # The chat session a turn belongs to, so runs the assistant starts show up in that thread.
@@ -89,6 +90,7 @@ class WorkflowRun:
     session_id: str
     adhoc: bool
     steps: list[StepRun]
+    drop: dict[str, dict[str, Any]] = field(default_factory=dict)
     status: RunStatus = "running"
     error: str = ""
     created_at: str = field(default_factory=_now)
@@ -123,6 +125,7 @@ class WorkflowRun:
             "session_id": self.session_id,
             "inputs": self.inputs,
             "context": self.context,
+            "drop": self.drop,
             "status": self.status,
             "error": self.error,
             "summary": self.summary,
@@ -139,6 +142,7 @@ class RunManager:
         self._asker = asker
         self._max_runs = max_runs
         self._runs: OrderedDict[str, WorkflowRun] = OrderedDict()
+        self._canvases: OrderedDict[str, list[dict[str, Any]]] = OrderedDict()
         self.loop: Optional[asyncio.AbstractEventLoop] = None
 
     # -- starting ---------------------------------------------------------------------------
@@ -152,6 +156,7 @@ class RunManager:
         origin: Origin = "user",
         session_id: str = "",
         adhoc: bool = False,
+        drop: dict[str, dict[str, Any]] | None = None,
     ) -> WorkflowRun:
         context = {k: str(v) for k, v in (context or {}).items() if v not in (None, "")}
         resolved = resolve_inputs(workflow, inputs or {}, context)
@@ -164,6 +169,7 @@ class RunManager:
             session_id=session_id or CHAT_SESSION.get(),
             adhoc=adhoc,
             steps=[StepRun(step) for step in workflow.steps],
+            drop=_check_drop(workflow, drop or {}),
         )
         self._remember(run)
         self._launch(run, 0)
@@ -233,6 +239,18 @@ class RunManager:
         for run in self._runs.values():
             if run_ids is None or run.id in run_ids:
                 run.read = True
+
+    # -- canvases ---------------------------------------------------------------------------
+
+    def canvas(self, session_id: str) -> list[dict[str, Any]]:
+        """What a conversation has placed on its canvas: objects and runs, with positions."""
+        return self._canvases.get(session_id, [])
+
+    def save_canvas(self, session_id: str, items: list[dict[str, Any]]) -> None:
+        self._canvases.pop(session_id, None)
+        self._canvases[session_id] = items
+        while len(self._canvases) > MAX_CANVASES:
+            self._canvases.popitem(last=False)
 
     # -- decisions --------------------------------------------------------------------------
 
@@ -332,6 +350,7 @@ class RunManager:
         namespace = {
             "inputs": run.inputs,
             "context": run.context,
+            "objects": run.drop,
             "steps": {
                 sr.step.id: {"status": sr.status, "output": sr.output} for sr in run.steps if sr.status == "completed"
             },
@@ -372,6 +391,20 @@ class RunManager:
             return await result if inspect.isawaitable(result) else result
 
         return asyncio.run_coroutine_threadsafe(wrapper(), self.loop).result(timeout=timeout_s)
+
+
+def _check_drop(workflow: Workflow, drop: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """A drop workflow needs its subject and target objects, of the types it accepts; others take none."""
+    accepts = workflow.accepts
+    if accepts is None:
+        if drop:
+            raise WorkflowError(f"workflow {workflow.name!r} does not take dropped objects")
+        return {}
+    for role, wanted in (("subject", accepts.object), ("target", accepts.onto)):
+        got = (drop.get(role) or {}).get("type")
+        if got != wanted:
+            raise WorkflowError(f"workflow {workflow.name!r} needs a {wanted} as its {role}, got {got or 'nothing'}")
+    return {"subject": drop["subject"], "target": drop["target"]}
 
 
 def _notice(run: WorkflowRun) -> str:

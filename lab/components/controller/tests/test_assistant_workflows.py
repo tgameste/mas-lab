@@ -356,6 +356,15 @@ async def test_libraries_are_listed_by_id_and_found_by_display_name():
     assert ("GET", "/api/libraries/demo/apps", None) in calls
 
 
+async def test_an_unknown_app_names_the_apps_the_library_has():
+    manager = _manager([])
+    for action in ("validate-app", "get-app"):
+        with pytest.raises(
+            actions_mod.ActionError, match="no app 'create-bio' in library 'demo'; its apps are: trip-planner"
+        ):
+            await manager.query(action, {"library": "demo", "app": "create-bio"})
+
+
 async def test_experiments_across_the_project_skip_app_scopes_and_aliases():
     calls: list = []
     manager = _manager(calls)
@@ -363,6 +372,61 @@ async def test_experiments_across_the_project_skip_app_scopes_and_aliases():
     assert found == {"demo": {"kind": "library", "experiments": ["e1"]}}
     asked = {path for _, path, _ in calls if path.endswith("/experiments")}
     assert asked == {"/api/libraries/demo/experiments", "/api/libraries/broken/experiments"}
+
+
+def test_tool_results_become_typed_objects(tmp_path):
+    from mas.lab.controller.assistant.objects import load_sources, run_objects
+
+    (tmp_path / "objects").mkdir()
+    (tmp_path / "objects" / "contact.yaml").write_text(
+        "name: contact\ntool: bio\ntype: contact\nid: email\ntitle: profile.full_name\n"
+        "subtitle: profile.title\nfields: {email: email, company: profile.company, missing: profile.nope}\n"
+    )
+    (tmp_path / "objects" / "events.yaml").write_text(
+        "name: events\ntool: find-events\ntype: event\neach: events\nid: id\ntitle: name\n"
+    )
+    (tmp_path / "objects" / "bad.yaml").write_text("name: bad\ntool: x\ntype: Not A Type\nid: id\ntitle: t\n")
+    sources, problems = load_sources({"demo": tmp_path})
+    assert [s.name for s in sources] == ["contact", "events"] and "bad.yaml" in problems[0]
+
+    bio = {"email": "a@b.co", "profile": {"full_name": "Ann Bee", "title": "VP", "company": "Acme"}}
+    steps = [
+        {"output": {"tool_results": [{"tool": "bio", "output": bio}, {"tool": "bio", "output": {"email": "x@y.z"}}]}},
+        {"output": {"tool_results": [{"tool": "find-events", "output": {"events": [{"id": "e1", "name": "TNF"}]}}]}},
+        {"output": {"route": "/x"}},
+        {"output": None},
+    ]
+    objects = run_objects(steps, sources)
+    assert [o["key"] for o in objects] == ["contact/a@b.co", "event/e1"]
+    assert objects[0] == {
+        "key": "contact/a@b.co",
+        "type": "contact",
+        "id": "a@b.co",
+        "title": "Ann Bee",
+        "subtitle": "VP",
+        "fields": {"email": "a@b.co", "company": "Acme"},
+        "source": {"library": "demo", "tool": "bio"},
+    }
+
+
+def test_drop_objects_fill_templates():
+    wf = parse_workflow(
+        {
+            "name": "offer",
+            "title": "Offer",
+            "accepts": {"object": "contact", "onto": "event"},
+            "steps": [{"id": "a", "title": "A", "kind": "navigate", "to": "/x/{{ objects.subject.id }}"}],
+        }
+    )
+    assert (
+        render(
+            "{{ objects.target.title }} for {{ objects.subject.id }}",
+            {"objects": {"subject": {"id": "a@b.co"}, "target": {"title": "TNF"}}},
+        )
+        == "TNF for a@b.co"
+    )
+    with pytest.raises(WorkflowError, match="accepts|Input should match"):
+        parse_workflow({**wf.model_dump(exclude={"library"}), "accepts": {"object": "Contact", "onto": "event"}})
 
 
 def test_tool_results_come_from_the_run_events_without_raw_records(tmp_path):

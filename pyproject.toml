@@ -24,6 +24,7 @@ dependencies = [
     "mas-lab-library-maternal-health",
     "mas-lab-library-contact-bio",
     "mas-lab-library-assistant",
+    "mas-lab-library-gtm-demo",
 ]
 
 [project.urls]
@@ -71,6 +72,7 @@ members = [
     "library-maternal-health",
     "library-contact-bio",
     "library-assistant",
+    "library-gtm-demo",
     "lab/components/core",
     "lab/components/bench",
     "lab/components/controller",
@@ -97,6 +99,7 @@ mas-lab-library-kg = { workspace = true }
 mas-lab-library-maternal-health = { workspace = true }
 mas-lab-library-contact-bio = { workspace = true }
 mas-lab-library-assistant = { workspace = true }
+mas-lab-library-gtm-demo = { workspace = true }
 mas-lab-component-core    = { workspace = true }
 mas-lab-component-bench   = { workspace = true }
 mas-lab-component-controller = { workspace = true }

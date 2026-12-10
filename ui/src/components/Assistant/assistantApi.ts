@@ -31,7 +31,37 @@ export interface WorkflowSummary {
   inputs: WorkflowInput[];
   steps: { id: string; title: string; kind: StepKind; writes: boolean }[];
   library: string;
+  /** A drop workflow starts when an object of type `object` is dropped onto one of type `onto`. */
+  accepts?: { object: string; onto: string } | null;
 }
+
+/** A sales or marketing thing a tool returned: a contact, company, event, Gong flow, offer… */
+export interface CanvasObject {
+  key: string;
+  type: string;
+  id: string;
+  title: string;
+  subtitle: string;
+  fields: Record<string, unknown>;
+  source: Record<string, string>;
+}
+
+export interface CanvasItem {
+  id: string;
+  kind: "object" | "run";
+  object?: CanvasObject;
+  run_id?: string;
+  x: number;
+  y: number;
+}
+
+export interface Drop {
+  subject: CanvasObject;
+  target: CanvasObject;
+}
+
+/** Drag payload type for object tiles. */
+export const OBJECT_MIME = "application/x-mas-object";
 
 export interface StepRun {
   id: string;
@@ -65,6 +95,8 @@ export interface WorkflowRun {
   created_at: string;
   updated_at: string;
   read: boolean;
+  drop?: Drop | null;
+  objects?: CanvasObject[];
 }
 
 export interface AssistantNotification {
@@ -134,8 +166,25 @@ export function startRun(body: {
   inputs: Record<string, string>;
   context: AssistantContextValue;
   session_id?: string;
+  drop?: Drop;
 }) {
   return apiJson<WorkflowRun>("/api/assistant/runs", json(body));
+}
+
+export function fetchCanvas(sessionId: string) {
+  return apiJson<{ items: CanvasItem[] }>(`/api/assistant/canvas?session_id=${encodeURIComponent(sessionId)}`);
+}
+
+export function saveCanvas(sessionId: string, items: CanvasItem[]) {
+  return apiJson<{ items: CanvasItem[] }>(`/api/assistant/canvas?session_id=${encodeURIComponent(sessionId)}`, {
+    ...json({ items }),
+    method: "PUT",
+  });
+}
+
+/** Workflows that start when `subject` is dropped onto `target`. */
+export function dropWorkflows(workflows: WorkflowSummary[], subject: CanvasObject, target: CanvasObject) {
+  return workflows.filter((w) => w.accepts?.object === subject.type && w.accepts?.onto === target.type);
 }
 
 export function fetchRuns() {

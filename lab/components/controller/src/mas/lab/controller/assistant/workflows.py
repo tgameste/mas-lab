@@ -20,6 +20,7 @@ import re
 from pathlib import Path
 from typing import Any, Literal, Optional
 
+from mas.lab.controller.assistant.objects import TYPE_PATTERN
 from mas.runtime.spec.yaml_errors import YamlLoadError, safe_yaml_load
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
@@ -83,6 +84,15 @@ class Step(BaseModel):
         return self.kind == "action" and ACTIONS[self.action or ""].writes
 
 
+class Accepts(BaseModel):
+    """A drop on the canvas that starts this workflow: an ``object`` dropped onto an ``onto`` object."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    object: str = Field(pattern=TYPE_PATTERN)
+    onto: str = Field(pattern=TYPE_PATTERN)
+
+
 class Workflow(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -91,6 +101,7 @@ class Workflow(BaseModel):
     description: str = ""
     command: Optional[str] = Field(default=None, pattern=r"^/[a-z0-9][a-z0-9-]{0,40}$")
     requires: list[Requirement] = Field(default_factory=list)
+    accepts: Optional[Accepts] = None
     inputs: list[WorkflowInput] = Field(default_factory=list)
     steps: list[Step] = Field(min_length=1, max_length=MAX_STEPS)
     library: str = ""
@@ -111,6 +122,7 @@ class Workflow(BaseModel):
             "description": self.description,
             "command": self.command,
             "requires": list(self.requires),
+            "accepts": self.accepts.model_dump() if self.accepts else None,
             "inputs": [i.model_dump() for i in self.inputs],
             "steps": [{"id": s.id, "title": s.title, "kind": s.kind, "writes": s.writes} for s in self.steps],
             "library": self.library,
@@ -188,7 +200,8 @@ def _lookup(namespace: dict[str, Any], dotted: str) -> Any:
 
 
 def render(value: Any, namespace: dict[str, Any]) -> Any:
-    """Fill ``{{ inputs.x }}`` / ``{{ context.x }}`` / ``{{ steps.<id>.output.<path> }}`` placeholders.
+    """Fill ``{{ inputs.x }}`` / ``{{ context.x }}`` / ``{{ objects.subject.<path> }}`` /
+    ``{{ steps.<id>.output.<path> }}`` placeholders.
 
     A string that is exactly one placeholder takes the value as-is (a dict stays a dict);
     otherwise placeholders are substituted as text. No expressions are evaluated.

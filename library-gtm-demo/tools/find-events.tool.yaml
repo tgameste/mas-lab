@@ -1,0 +1,29 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: find-events
+  description: "Find hospitality events (sports, with Cisco seats) by team, sport, city or state."
+  version: "0.1.0"
+  tags: [events, sales, demo]
+
+spec:
+  description: "Find hospitality events (sports, with Cisco seats) by team, sport, city or state. GTM demo: sample data, simulated changes."
+
+  parameters:
+    - name: query
+      type: string
+      description: "Words to match, e.g. 'Thursday Night Football Minnesota'. Empty lists every event."
+      required: false
+      examples: ["Thursday Night Football Minnesota"]
+
+  timeout_seconds: 30
+  read_only: true
+  open_world: false
+
+  impl:
+    kind: python
+    module_path: ./gtm_tools.py
+    class_name: FindEventsTool

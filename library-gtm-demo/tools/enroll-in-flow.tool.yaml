@@ -1,0 +1,44 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: enroll-in-flow
+  description: "Enrol a contact in a Gong Engage flow (simulated)."
+  version: "0.1.0"
+  tags: [gong, sales, demo]
+
+spec:
+  description: "Enrol a contact in a Gong Engage flow (simulated). GTM demo: sample data, simulated changes."
+
+  parameters:
+    - name: flow_id
+      type: string
+      description: "The flow's id from list-flows."
+      required: true
+      examples: ["flow-free-trial-secure-access"]
+    - name: contact_email
+      type: string
+      description: "The contact's email."
+      required: true
+      examples: ["jane.doe@example.com"]
+    - name: contact_name
+      type: string
+      description: "The contact's name."
+      required: true
+      examples: ["Jane Doe"]
+    - name: note
+      type: string
+      description: "A short note for the flow owner."
+      required: false
+      examples: ["Asked about secure access at the event"]
+
+  timeout_seconds: 30
+  read_only: false
+  open_world: false
+
+  impl:
+    kind: python
+    module_path: ./gtm_tools.py
+    class_name: EnrollInFlowTool

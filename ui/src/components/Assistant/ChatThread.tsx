@@ -106,7 +106,7 @@ function Bubble({ msg }: { msg: ThreadMessage }) {
 type Entry = { kind: "message"; at: string; msg: ThreadMessage } | { kind: "run"; at: string; run: WorkflowRun };
 
 export function ChatThread({ showRuns = true }: { showRuns?: boolean }) {
-  const { messages, thinking, sessionRuns } = useAssistant();
+  const { messages, thinking, sessionRuns, addToCanvas } = useAssistant();
   const end = useRef<HTMLDivElement>(null);
 
   const entries = useMemo<Entry[]>(() => {
@@ -134,7 +134,11 @@ export function ChatThread({ showRuns = true }: { showRuns?: boolean }) {
     <Stack sx={{ gap: 2, p: 2 }}>
       {messages.length === 0 && <Welcome />}
       {entries.map((e) =>
-        e.kind === "message" ? <Bubble key={e.msg.id} msg={e.msg} /> : <RunCard key={`run-${e.run.id}`} run={e.run} compact />,
+        e.kind === "message" ? (
+          <Bubble key={e.msg.id} msg={e.msg} />
+        ) : (
+          <RunCard key={`run-${e.run.id}`} run={e.run} compact onAddObject={addToCanvas} />
+        ),
       )}
       {thinking && (
         <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>

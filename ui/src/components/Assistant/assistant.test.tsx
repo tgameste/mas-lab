@@ -6,15 +6,19 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { layoutRuns } from "@/pages/AssistantCanvas/AssistantCanvas";
+import { dropEdges, layoutRuns } from "@/pages/AssistantCanvas/AssistantCanvas";
 import { server } from "@/test/server";
 import {
+  dropWorkflows,
   inputsToAsk,
   missingRequirements,
+  OBJECT_MIME,
   parseSlashCommand,
+  type CanvasObject,
   type WorkflowRun,
   type WorkflowSummary,
 } from "./assistantApi";
+import { ObjectTile, objectText } from "./ObjectTile";
 import { RunCard } from "./RunCard";
 
 afterEach(cleanup);
@@ -35,6 +39,44 @@ const RUN_APP: WorkflowSummary = {
     { id: "run", title: "Run", kind: "action", writes: true },
   ],
   library: "assistant",
+};
+
+const CONTACT: CanvasObject = {
+  key: "contact/ann@example.com",
+  type: "contact",
+  id: "ann@example.com",
+  title: "Ann Bee",
+  subtitle: "VP Infrastructure",
+  fields: {
+    email: "ann@example.com",
+    company: "Acme",
+    location: "Minneapolis, MN",
+    linkedin_url: "https://www.linkedin.com/in/ann-bee",
+    identity_confidence: "HIGH",
+    executive_bio: "Ann Bee leads infrastructure at Acme.",
+  },
+  source: { library: "contact-bio", tool: "generate-contact-bio" },
+};
+
+const EVENT: CanvasObject = {
+  key: "event/tnf",
+  type: "event",
+  id: "tnf",
+  title: "Thursday Night Football",
+  subtitle: "U.S. Bank Stadium",
+  fields: { city: "Minneapolis", state: "MN", seats_available: 8, face_value_usd: 650 },
+  source: { library: "gtm-demo", tool: "find-events" },
+};
+
+const OFFER_TICKETS: WorkflowSummary = {
+  ...RUN_APP,
+  name: "offer-event-tickets",
+  title: "Offer free event tickets",
+  command: null,
+  requires: [],
+  inputs: [],
+  library: "gtm-demo",
+  accepts: { object: "contact", onto: "event" },
 };
 
 function run(overrides: Partial<WorkflowRun> = {}): WorkflowRun {
@@ -143,5 +185,58 @@ describe("RunCard", () => {
     );
     expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
     expect(screen.getByText("step 'Run the app' failed: boom")).toBeTruthy();
+  });
+});
+
+describe("objects", () => {
+  it("finds the workflows a drop starts", () => {
+    expect(dropWorkflows([RUN_APP, OFFER_TICKETS], CONTACT, EVENT).map((w) => w.name)).toEqual(["offer-event-tickets"]);
+    expect(dropWorkflows([RUN_APP, OFFER_TICKETS], EVENT, CONTACT)).toEqual([]);
+  });
+
+  it("joins a drop run to the objects it was started with", () => {
+    const dropped = run({ id: "r9", drop: { subject: CONTACT, target: EVENT } });
+    const items = [{ id: CONTACT.key, kind: "object" as const, object: CONTACT, x: 0, y: 0 }];
+    expect(dropEdges([dropped, run()], items).map((e) => [e.source, e.target])).toEqual([[CONTACT.key, "r9"]]);
+  });
+
+  it("renders a contact like a bio card and drags it as an object", () => {
+    let added: CanvasObject | null = null;
+    render(
+      <ThemeProvider defaultMode={ThemeMode.Midnight}>
+        <ObjectTile object={CONTACT} onAdd={(o) => (added = o)} />
+      </ThemeProvider>,
+    );
+    expect(screen.getByText("Ann Bee")).toBeTruthy();
+    expect(screen.getByText("VP Infrastructure · Acme")).toBeTruthy();
+    expect(screen.getByText("Identity HIGH")).toBeTruthy();
+    expect(screen.getByText("6 words")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "LinkedIn" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add to canvas" }));
+    expect(added).toBe(CONTACT);
+
+    const data = new Map<string, string>();
+    fireEvent.dragStart(screen.getByTestId(`object-${CONTACT.key}`), {
+      dataTransfer: { setData: (k: string, v: string) => data.set(k, v), effectAllowed: "" },
+    });
+    expect(JSON.parse(data.get(OBJECT_MIME) ?? "{}").key).toBe(CONTACT.key);
+  });
+
+  it("copies an event with its facts", () => {
+    const copied = objectText(EVENT);
+    expect(copied).toContain("Thursday Night Football");
+    expect(copied).toContain("Face value usd: $650");
+  });
+
+  it("shows the objects a run produced", () => {
+    render(
+      <ThemeProvider defaultMode={ThemeMode.Midnight}>
+        <QueryClientProvider client={new QueryClient()}>
+          <RunCard run={run({ status: "completed", objects: [EVENT] })} />
+        </QueryClientProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByText("Thursday Night Football")).toBeTruthy();
+    expect(screen.getByText(/Drag a tile onto another/)).toBeTruthy();
   });
 });

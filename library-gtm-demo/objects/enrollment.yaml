@@ -1,0 +1,16 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# A contact's (simulated) enrolment in a Gong Engage flow.
+name: gtm-enrollment
+tool: enroll-in-flow
+type: enrollment
+id: enrollment_id
+title: flow_name
+subtitle: contact_name
+fields:
+  status: status
+  contact_name: contact_name
+  contact_email: contact_email
+  flow_name: flow_name
+  first_step: first_step
+  note: note

@@ -105,6 +105,59 @@ def test_a_workflow_runs_in_process_and_holds_at_its_approval(client):
     assert "mas.yaml" in done["steps"][3]["output"]["files"]
 
 
+CONTACT = {"key": "contact/a@b.co", "type": "contact", "id": "a@b.co", "title": "Ann Bee", "fields": {"title": "VP"}}
+EVENT = {"key": "event/tnf-1", "type": "event", "id": "tnf-1", "title": "Thursday Night Football"}
+
+
+def test_a_drop_starts_the_workflow_that_accepts_it(client, monkeypatch):
+    from mas.lab.controller.assistant import chat
+
+    offer = {
+        "name": "offer",
+        "title": "Offer tickets",
+        "accepts": {"object": "contact", "onto": "event"},
+        "steps": [{"id": "go", "title": "Open", "kind": "navigate", "to": "/offers/{{ objects.target.id }}"}],
+    }
+    lab = chat.library_roots()["demo"]
+    (lab / "workflows" / "offer.yaml").write_text(yaml.safe_dump(offer))
+    summary = next(w for w in client.get("/api/assistant/workflows").json()["workflows"] if w["name"] == "offer")
+    assert summary["accepts"] == {"object": "contact", "onto": "event"}
+
+    wrong = client.post("/api/assistant/runs", json={"workflow": "offer", "drop": {"subject": EVENT, "target": EVENT}})
+    assert wrong.status_code == 400 and "needs a contact as its subject" in wrong.json()["detail"]
+    assert client.post("/api/assistant/runs", json={"workflow": "offer"}).status_code == 400
+    not_a_drop = client.post(
+        "/api/assistant/runs",
+        json={
+            "workflow": "app-review",
+            "inputs": {"app": "x"},
+            "context": {"library": "demo"},
+            "drop": {"subject": CONTACT, "target": EVENT},
+        },
+    )
+    assert not_a_drop.status_code == 400 and "does not take dropped objects" in not_a_drop.json()["detail"]
+
+    run = client.post("/api/assistant/runs", json={"workflow": "offer", "drop": {"subject": CONTACT, "target": EVENT}})
+    assert run.status_code == 201, run.text
+    done = _wait(client, run.json()["id"], "completed", "failed")
+    assert done["steps"][0]["output"] == {"route": "/offers/tnf-1"}
+    assert done["drop"]["subject"]["title"] == "Ann Bee" and done["objects"] == []
+
+
+def test_a_conversation_keeps_its_canvas(client):
+    items = [
+        {"id": "contact/a@b.co", "kind": "object", "object": CONTACT, "x": 10, "y": 20},
+        {"id": "run:1", "kind": "run", "run_id": "1", "x": 300, "y": 20},
+    ]
+    assert client.put("/api/assistant/canvas", params={"session_id": "s1"}, json={"items": items}).status_code == 200
+    saved = client.get("/api/assistant/canvas", params={"session_id": "s1"}).json()["items"]
+    assert [i["id"] for i in saved] == ["contact/a@b.co", "run:1"] and saved[0]["object"]["title"] == "Ann Bee"
+    assert client.get("/api/assistant/canvas", params={"session_id": "other"}).json() == {"items": []}
+    huge = {**CONTACT, "fields": {"bio": "x" * 70_000}}
+    too_big = [{"id": "c", "kind": "object", "object": huge, "x": 0, "y": 0}]
+    assert client.put("/api/assistant/canvas", params={"session_id": "s1"}, json={"items": too_big}).status_code == 422
+
+
 def test_steps_pass_the_bearer_check_that_outside_callers_must_meet(tmp_path, monkeypatch):
     from mas.lab.controller.fastapi_app import create_app
     from mas.lab.controller.settings import ControllerSettings

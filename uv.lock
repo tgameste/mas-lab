@@ -29,6 +29,7 @@ members = [
     "mas-lab-library-assistant",
     "mas-lab-library-contact-bio",
     "mas-lab-library-eval",
+    "mas-lab-library-gtm-demo",
     "mas-lab-library-ioa",
     "mas-lab-library-kg",
     "mas-lab-library-lab",
@@ -2962,6 +2963,7 @@ dependencies = [
     { name = "mas-lab-library-assistant" },
     { name = "mas-lab-library-contact-bio" },
     { name = "mas-lab-library-eval" },
+    { name = "mas-lab-library-gtm-demo" },
     { name = "mas-lab-library-ioa", extra = ["cli"] },
     { name = "mas-lab-library-kg" },
     { name = "mas-lab-library-lab" },
@@ -2997,6 +2999,7 @@ requires-dist = [
     { name = "mas-lab-library-assistant", editable = "library-assistant" },
     { name = "mas-lab-library-contact-bio", editable = "library-contact-bio" },
     { name = "mas-lab-library-eval", editable = "library-eval" },
+    { name = "mas-lab-library-gtm-demo", editable = "library-gtm-demo" },
     { name = "mas-lab-library-ioa", extras = ["cli"], editable = "library-ioa" },
     { name = "mas-lab-library-kg", editable = "library-kg" },
     { name = "mas-lab-library-lab", editable = "library-lab" },
@@ -3235,6 +3238,17 @@ requires-dist = [
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.21.0" },
 ]
 provides-extras = ["dev"]
+
+[[package]]
+name = "mas-lab-library-gtm-demo"
+version = "0.1.0"
+source = { editable = "library-gtm-demo" }
+dependencies = [
+    { name = "mas-lab-runtime" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mas-lab-runtime", editable = "runtime" }]
 
 [[package]]
 name = "mas-lab-library-ioa"

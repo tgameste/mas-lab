@@ -177,6 +177,15 @@ async def _app_entries(api: ControllerApi, library: str) -> dict[str, Any]:
     return body.get("mas_resources") or {}
 
 
+async def _app_entry(api: ControllerApi, library: str, app: str) -> dict[str, Any]:
+    """The app's entry; an unknown name fails with the library's real app names, so the caller can correct it."""
+    entries = await _app_entries(api, library)
+    if app not in entries:
+        names = ", ".join(sorted(entries)) or "none"
+        raise ActionError(f"no app {app!r} in library {library!r}; its apps are: {names}")
+    return entries[app]
+
+
 async def _list_apps(api: ControllerApi, args: dict[str, Any]) -> Any:
     entries = await _app_entries(api, args["library"])
     return [
@@ -186,6 +195,7 @@ async def _list_apps(api: ControllerApi, args: dict[str, Any]) -> Any:
 
 
 async def _get_app(api: ControllerApi, args: dict[str, Any]) -> Any:
+    await _app_entry(api, args["library"], args["app"])
     body = await api.call(
         "GET", api.path("/api/libraries/{library}/apps/{app}", library=args["library"], app=args["app"])
     )
@@ -220,10 +230,7 @@ async def _validate_app(api: ControllerApi, args: dict[str, Any]) -> Any:
 
 
 async def _run_app(api: ControllerApi, args: dict[str, Any]) -> Any:
-    entries = await _app_entries(api, args["library"])
-    entry = entries.get(args["app"])
-    if entry is None:
-        raise ActionError(f"no app {args['app']!r} in library {args['library']!r}")
+    entry = await _app_entry(api, args["library"], args["app"])
     timeout = int(args.get("timeout") or 300)
     job = await api.call(
         "POST",

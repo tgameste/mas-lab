@@ -16,14 +16,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { parseScopeId, useScopeId } from "@/api/scope";
 import {
   assistantKeys,
+  fetchCanvas,
   fetchChatJob,
   parseSlashCommand,
+  saveCanvas,
   startChat,
   startRun,
   useRuns,
   useWorkflows,
   type AssistantContextValue,
+  type CanvasItem,
+  type CanvasObject,
   type ChatTurn,
+  type Drop,
   type WorkflowRun,
 } from "./assistantApi";
 
@@ -48,10 +53,18 @@ interface AssistantState {
   draft: string;
   setDraft: (text: string) => void;
   send: (text: string) => Promise<void>;
-  runWorkflow: (name: string, inputs: Record<string, string>) => Promise<WorkflowRun | undefined>;
+  runWorkflow: (name: string, inputs: Record<string, string>, drop?: Drop) => Promise<WorkflowRun | undefined>;
   sessionRuns: WorkflowRun[];
   clear: () => void;
+  /** What this conversation placed on its canvas, saved on the server. */
+  canvasItems: CanvasItem[];
+  setCanvasItems: (update: (items: CanvasItem[]) => CanvasItem[]) => void;
+  addToCanvas: (object: CanvasObject, at?: { x: number; y: number }) => void;
 }
+
+const OBJECT_COLUMN_X = -420;
+const OBJECT_ROW_HEIGHT = 300;
+const SAVE_DELAY_MS = 600;
 
 const AssistantCtx = createContext<AssistantState | null>(null);
 
@@ -134,10 +147,51 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     }
   }, [sessionRuns, navigate]);
 
+  const [canvasItems, setItems] = useState<CanvasItem[]>([]);
+  const canvasLoaded = useRef<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    canvasLoaded.current = null;
+    setItems([]);
+    fetchCanvas(sessionId)
+      .then((data) => live && setItems(data.items))
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) canvasLoaded.current = sessionId;
+      });
+    return () => {
+      live = false;
+    };
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (canvasLoaded.current !== sessionId) return;
+    const timer = setTimeout(() => {
+      saveCanvas(sessionId, canvasItems).catch((err) =>
+        setMessages((prev) => [...prev, message("error", `The canvas was not saved: ${err instanceof Error ? err.message : err}`)]),
+      );
+    }, SAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [sessionId, canvasItems]);
+
+  const setCanvasItems = useCallback((update: (items: CanvasItem[]) => CanvasItem[]) => setItems(update), []);
+
+  const addToCanvas = useCallback((object: CanvasObject, at?: { x: number; y: number }) => {
+    setItems((items) => {
+      if (items.some((i) => i.id === object.key)) {
+        return at ? items.map((i) => (i.id === object.key ? { ...i, object, ...at } : i)) : items;
+      }
+      const count = items.filter((i) => i.kind === "object").length;
+      const place = at ?? { x: OBJECT_COLUMN_X - Math.floor(count / 6) * 400, y: (count % 6) * OBJECT_ROW_HEIGHT };
+      return [...items, { id: object.key, kind: "object", object, ...place }];
+    });
+  }, []);
+
   const runWorkflow = useCallback(
-    async (name: string, inputs: Record<string, string>) => {
+    async (name: string, inputs: Record<string, string>, drop?: Drop) => {
       try {
-        const run = await startRun({ workflow: name, inputs, context, session_id: sessionId });
+        const run = await startRun({ workflow: name, inputs, context, session_id: sessionId, drop });
         setMessages((prev) => [...prev, message("assistant", `Started ${run.title}.`, run.id)]);
         await queryClient.invalidateQueries({ queryKey: assistantKeys.runs });
         return run;
@@ -209,8 +263,25 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       runWorkflow,
       sessionRuns,
       clear,
+      canvasItems,
+      setCanvasItems,
+      addToCanvas,
     }),
-    [open, tab, context, messages, thinking, draft, send, runWorkflow, sessionRuns, clear],
+    [
+      open,
+      tab,
+      context,
+      messages,
+      thinking,
+      draft,
+      send,
+      runWorkflow,
+      sessionRuns,
+      clear,
+      canvasItems,
+      setCanvasItems,
+      addToCanvas,
+    ],
   );
 
   return <AssistantCtx.Provider value={value}>{children}</AssistantCtx.Provider>;

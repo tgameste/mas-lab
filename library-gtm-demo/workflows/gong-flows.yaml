@@ -1,0 +1,19 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+name: gong-flows
+title: Show Gong flows
+description: Ask the Gong Flows agent for flows such as free trials; each one becomes a tile you can place on the canvas.
+command: /flows
+inputs:
+  - name: query
+    description: Which flows, e.g. free trial.
+    default: free trial
+steps:
+  - id: list
+    title: List flows
+    kind: action
+    action: run-app
+    with:
+      library: gtm-demo
+      app: gong-agent
+      query: "List flows: {{ inputs.query }}"

@@ -1,21 +1,23 @@
 #  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
 #  SPDX-License-Identifier: Apache-2.0
-"""AI Assistant endpoints: chat, the workflow catalog, and workflow runs with approvals."""
+"""AI Assistant endpoints: chat, the workflow catalog, workflow runs with approvals, and canvases."""
 
 from __future__ import annotations
 
 import asyncio
+import json
 import uuid
 from typing import Any, Literal, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from mas.lab.controller.assistant import chat
 from mas.lab.controller.assistant.actions import ACTIONS
-from mas.lab.controller.assistant.engine import CHAT_SESSION, RunManager, get_manager
+from mas.lab.controller.assistant.engine import CHAT_SESSION, RunManager, WorkflowRun, get_manager
+from mas.lab.controller.assistant.objects import TYPE_PATTERN, ObjectSource, run_objects
 from mas.lab.controller.assistant.workflows import WorkflowError
 from mas.lab.controller.manifest_validation import refuse_secret_fields
 from mas.lab.controller.routes._api import jobs
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 router = APIRouter()
 
@@ -41,6 +43,50 @@ class ChatRequest(BaseModel):
     timeout: int = Field(default=300, ge=10, le=1800)
 
 
+MAX_OBJECT_BYTES = 64_000
+MAX_CANVAS_ITEMS = 300
+
+
+class CanvasObject(BaseModel):
+    """An object as the UI holds it: what a tool result became (``assistant.objects``)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(..., min_length=1, max_length=400)
+    type: str = Field(..., pattern=TYPE_PATTERN)
+    id: str = Field(..., min_length=1, max_length=300)
+    title: str = Field(..., min_length=1, max_length=300)
+    subtitle: str = Field(default="", max_length=500)
+    fields: dict[str, Any] = Field(default_factory=dict)
+    source: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _bounded(self) -> "CanvasObject":
+        if len(json.dumps(self.fields, default=str)) > MAX_OBJECT_BYTES:
+            raise ValueError(f"an object's fields must be under {MAX_OBJECT_BYTES} bytes")
+        return self
+
+
+class Drop(BaseModel):
+    subject: CanvasObject
+    target: CanvasObject
+
+
+class CanvasItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(..., min_length=1, max_length=400)
+    kind: Literal["object", "run"]
+    object: Optional[CanvasObject] = None
+    run_id: str = Field(default="", max_length=100)
+    x: float
+    y: float
+
+
+class CanvasRequest(BaseModel):
+    items: list[CanvasItem] = Field(default_factory=list, max_length=MAX_CANVAS_ITEMS)
+
+
 class StartRunRequest(BaseModel):
     workflow: Optional[str] = Field(default=None, description="Catalog workflow name; omit to run 'steps'")
     title: str = Field(default="", max_length=120)
@@ -48,6 +94,7 @@ class StartRunRequest(BaseModel):
     inputs: dict[str, str] = Field(default_factory=dict)
     context: AssistantContext = Field(default_factory=AssistantContext)
     session_id: str = Field(default="", max_length=200)
+    drop: Optional[Drop] = Field(default=None, description="The objects dropped on each other to start a drop workflow")
 
 
 class RejectRequest(BaseModel):
@@ -66,6 +113,13 @@ def _manager() -> RunManager:
 
 def _bad(exc: WorkflowError) -> HTTPException:
     return HTTPException(status_code=400, detail=str(exc))
+
+
+def _view(run: WorkflowRun, sources: list[ObjectSource] | None = None) -> dict[str, Any]:
+    """A run as the UI shows it, with the objects its tool results became."""
+    data = run.to_dict()
+    data["objects"] = run_objects(data["steps"], chat.object_sources() if sources is None else sources)
+    return data
 
 
 @router.get("/api/assistant/workflows", tags=["Assistant"])
@@ -114,7 +168,15 @@ async def start_run(req: StartRunRequest):
             workflows, _ = chat.catalog()
             if req.workflow not in workflows:
                 raise WorkflowError(f"no workflow {req.workflow!r}")
-            run = manager.start(workflows[req.workflow], inputs=req.inputs, context=context, session_id=req.session_id)
+            run = manager.start(
+                workflows[req.workflow],
+                inputs=req.inputs,
+                context=context,
+                session_id=req.session_id,
+                drop=req.drop.model_dump() if req.drop else None,
+            )
+        elif req.drop:
+            raise WorkflowError("dropped objects start a catalog workflow that accepts them")
         elif req.steps:
             run = manager.start_adhoc(
                 req.title, req.steps, inputs=req.inputs, context=context, origin="user", session_id=req.session_id
@@ -123,18 +185,19 @@ async def start_run(req: StartRunRequest):
             raise WorkflowError("needs: workflow or steps")
     except WorkflowError as exc:
         raise _bad(exc) from None
-    return run.to_dict()
+    return _view(run)
 
 
 @router.get("/api/assistant/runs", tags=["Assistant"])
 async def list_runs(session_id: str = ""):
-    return {"runs": [r.to_dict() for r in _manager().list(session_id)]}
+    sources = chat.object_sources()
+    return {"runs": [_view(r, sources) for r in _manager().list(session_id)]}
 
 
 @router.get("/api/assistant/runs/{run_id}", tags=["Assistant"])
 async def get_run(run_id: str):
     try:
-        return _manager().get(run_id).to_dict()
+        return _view(_manager().get(run_id))
     except WorkflowError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from None
 
@@ -142,7 +205,7 @@ async def get_run(run_id: str):
 @router.post("/api/assistant/runs/{run_id}/approve", tags=["Assistant"])
 async def approve_run(run_id: str):
     try:
-        return _manager().approve(run_id).to_dict()
+        return _view(_manager().approve(run_id))
     except WorkflowError as exc:
         raise _bad(exc) from None
 
@@ -150,7 +213,7 @@ async def approve_run(run_id: str):
 @router.post("/api/assistant/runs/{run_id}/reject", tags=["Assistant"])
 async def reject_run(run_id: str, req: RejectRequest):
     try:
-        return _manager().reject(run_id, req.reason).to_dict()
+        return _view(_manager().reject(run_id, req.reason))
     except WorkflowError as exc:
         raise _bad(exc) from None
 
@@ -158,7 +221,7 @@ async def reject_run(run_id: str, req: RejectRequest):
 @router.post("/api/assistant/runs/{run_id}/cancel", tags=["Assistant"])
 async def cancel_run(run_id: str):
     try:
-        return _manager().cancel(run_id).to_dict()
+        return _view(_manager().cancel(run_id))
     except WorkflowError as exc:
         raise _bad(exc) from None
 
@@ -166,9 +229,22 @@ async def cancel_run(run_id: str):
 @router.post("/api/assistant/runs/{run_id}/retry", tags=["Assistant"])
 async def retry_run(run_id: str):
     try:
-        return _manager().retry(run_id).to_dict()
+        return _view(_manager().retry(run_id))
     except WorkflowError as exc:
         raise _bad(exc) from None
+
+
+@router.get("/api/assistant/canvas", tags=["Assistant"])
+async def get_canvas(session_id: str = Query(..., min_length=1, max_length=200)):
+    """The objects and runs a conversation placed on its canvas."""
+    return {"items": _manager().canvas(session_id)}
+
+
+@router.put("/api/assistant/canvas", tags=["Assistant"])
+async def save_canvas(req: CanvasRequest, session_id: str = Query(..., min_length=1, max_length=200)):
+    refuse_secret_fields(req.model_dump())
+    _manager().save_canvas(session_id, [item.model_dump() for item in req.items])
+    return {"ok": True}
 
 
 @router.get("/api/assistant/notifications", tags=["Assistant"])

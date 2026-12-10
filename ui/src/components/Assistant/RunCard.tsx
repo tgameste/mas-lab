@@ -13,11 +13,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   assistantKeys,
   decideRun,
+  type CanvasObject,
   type RunDecision,
   type StepRun,
   type StepStatus,
   type WorkflowRun,
 } from "./assistantApi";
+import { ObjectTile } from "./ObjectTile";
 
 export function relativeTime(iso: string | null): string {
   if (!iso) return "";
@@ -163,7 +165,15 @@ function StepRow({
   );
 }
 
-export function RunCard({ run, compact = false }: { run: WorkflowRun; compact?: boolean }) {
+export function RunCard({
+  run,
+  compact = false,
+  onAddObject,
+}: {
+  run: WorkflowRun;
+  compact?: boolean;
+  onAddObject?: (object: CanvasObject) => void;
+}) {
   const queryClient = useQueryClient();
   const decide = useMutation({
     mutationFn: (decision: RunDecision) => decideRun(run.id, decision),
@@ -228,6 +238,16 @@ export function RunCard({ run, compact = false }: { run: WorkflowRun; compact?: 
             {run.summary || run.error}
           </Typography>
         </Box>
+      )}
+      {(run.objects?.length ?? 0) > 0 && (
+        <Stack sx={{ mt: 2, gap: 1.5 }}>
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+            Drag a tile onto another on the canvas to put it to work.
+          </Typography>
+          {run.objects?.map((object) => (
+            <ObjectTile key={object.key} object={object} onAdd={onAddObject} />
+          ))}
+        </Stack>
       )}
       {decide.error && (
         <Typography variant="caption" sx={{ color: "error.main", display: "block", mt: 1 }}>

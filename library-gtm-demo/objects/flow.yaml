@@ -1,0 +1,16 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# Each Gong Engage flow list-flows returns becomes a flow on the canvas.
+name: gtm-flow
+tool: list-flows
+type: flow
+each: flows
+id: id
+title: name
+subtitle: owner
+fields:
+  purpose: purpose
+  owner: owner
+  duration_days: duration_days
+  step_count: step_count
+  steps: steps

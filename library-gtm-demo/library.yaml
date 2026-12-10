@@ -1,0 +1,26 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# MAS Library Metadata — GTM demo
+# See docs/schemas/library.schema.yaml for the full schema.
+
+apiVersion: mas/v1
+kind: Library
+
+name: gtm-demo
+description: >
+  Go-to-market agents for the AI Canvas, over sample data: an Event Tickets agent that
+  finds hospitality events and drafts free-ticket offers, and a Gong Flows agent that
+  enrols contacts in flows such as free trials. Holds and enrolments are simulated and
+  offers are drafts, so nothing leaves mas-lab.
+version: "0.1.0"
+
+apps:
+  ticket-agent: apps/ticket-agent
+  gong-agent: apps/gong-agent
+
+tools:
+  find-events: tools/find-events.tool.yaml
+  hold-seats: tools/hold-seats.tool.yaml
+  draft-offer: tools/draft-offer.tool.yaml
+  list-flows: tools/list-flows.tool.yaml
+  enroll-in-flow: tools/enroll-in-flow.tool.yaml
