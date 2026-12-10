@@ -340,7 +340,7 @@ class RunManager:
             action = ACTIONS[step.action or ""]
             args = action.check_args(render(step.args, namespace))
             async with self._api_factory() as client:
-                return await action.handler(ControllerApi(client), args)
+                return await action.invoke(ControllerApi(client), args)
         if step.kind == "ask":
             return {"text": await self._asker(str(render(step.prompt or "", namespace)), run)}
         if step.kind == "navigate":
@@ -360,7 +360,7 @@ class RunManager:
         if action.writes:
             raise WorkflowError(f"{action_name} changes or runs something: start it as a workflow step instead")
         async with self._api_factory() as client:
-            return await action.handler(ControllerApi(client), action.check_args(dict(args)))
+            return await action.invoke(ControllerApi(client), action.check_args(dict(args)))
 
     def call_soon(self, fn: Callable[[], Any], timeout_s: float = 120) -> Any:
         """Run ``fn`` (sync or async) on the controller loop from a worker thread and return its result."""

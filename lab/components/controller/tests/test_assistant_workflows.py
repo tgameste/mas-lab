@@ -19,6 +19,14 @@ from mas.lab.controller.assistant.workflows import (
     resolve_inputs,
 )
 
+LIBRARIES = {
+    "libraries": [
+        {"dir": "broken", "name": "Broken", "kind": "library"},
+        {"dir": "demo", "name": "Demo Lab", "kind": "library"},
+        {"dir": "demo-app", "name": "Demo App", "kind": "app"},
+        {"dir": "library-demo", "name": "Library Demo", "kind": "library"},
+    ]
+}
 APPS = {"mas_resources": {"trip-planner": {"path": "apps/trip-planner/mas.yaml", "agents": {"planner.yaml": "x"}}}}
 
 
@@ -28,6 +36,11 @@ def _controller(calls: list):
     def handler(request: httpx.Request) -> httpx.Response:
         calls.append((request.method, request.url.path, json.loads(request.content or b"null")))
         path = request.url.path
+        if path == "/api/libraries":
+            return httpx.Response(200, json=LIBRARIES)
+        if path.endswith("/experiments"):
+            names = [{"name": "e1"}] if path == "/api/libraries/demo/experiments" else []
+            return httpx.Response(200, json={"experiments": names})
         if path == "/api/libraries/demo/apps":
             return httpx.Response(200, json=APPS)
         if path == "/api/libraries/demo/run-mas":
@@ -282,6 +295,8 @@ async def test_unknown_action_arguments_fail_the_step():
 
 async def test_an_app_job_that_fails_fails_its_step():
     def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/libraries":
+            return httpx.Response(200, json=LIBRARIES)
         if request.url.path == "/api/libraries/demo/apps":
             return httpx.Response(200, json=APPS)
         if request.url.path == "/api/libraries/demo/run-mas":
@@ -314,7 +329,7 @@ async def test_dot_segments_cannot_reach_other_routes(library):
     )
     failed = await _settle(manager, run.id, "failed")
     assert failed["steps"][0]["status"] == "failed"
-    assert calls == []
+    assert all(path == "/api/libraries" for _, path, _ in calls)
 
 
 @pytest.mark.parametrize("where", ["/evil.example", "\\evil.example"])
@@ -327,3 +342,24 @@ async def test_navigate_stays_inside_the_ui(where):
     )
     failed = await _settle(manager, run.id, "failed")
     assert "path inside the UI" in failed["steps"][0]["error"]
+
+
+async def test_libraries_are_listed_by_id_and_found_by_display_name():
+    calls: list = []
+    manager = _manager(calls)
+    manager.loop = asyncio.get_running_loop()
+    libs = await manager.query("list-libraries", {})
+    assert [lib["library"] for lib in libs] == ["broken", "demo"]
+    assert libs[1]["title"] == "Demo Lab"
+    apps = await manager.query("list-apps", {"library": "Demo Lab"})
+    assert apps[0]["name"] == "trip-planner"
+    assert ("GET", "/api/libraries/demo/apps", None) in calls
+
+
+async def test_experiments_across_the_project_skip_app_scopes_and_aliases():
+    calls: list = []
+    manager = _manager(calls)
+    found = await manager.query("list-experiments", {})
+    assert found == {"demo": {"kind": "library", "experiments": ["e1"]}}
+    asked = {path for _, path, _ in calls if path.endswith("/experiments")}
+    assert asked == {"/api/libraries/demo/experiments", "/api/libraries/broken/experiments"}

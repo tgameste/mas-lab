@@ -71,7 +71,9 @@ def test_tools_drive_the_engine_from_a_worker_thread(tools, monkeypatch):
 
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/api/libraries":
-            return httpx.Response(200, json={"libraries": [{"name": "samples", "description": "Samples"}]})
+            return httpx.Response(
+                200, json={"libraries": [{"dir": "samples", "name": "Samples", "description": "Samples"}]}
+            )
         return httpx.Response(404, json={"detail": "nope"})
 
     async def asker(prompt, run):
@@ -85,7 +87,9 @@ def test_tools_drive_the_engine_from_a_worker_thread(tools, monkeypatch):
 
     with _Loop() as loop:
         manager.loop = loop
-        assert tools.ProjectQueryTool().call_tool("project-query", {"action": "list-libraries"})[0]["name"] == "samples"
+        assert (
+            tools.ProjectQueryTool().call_tool("project-query", {"action": "list-libraries"})[0]["library"] == "samples"
+        )
         refused = tools.ProjectQueryTool().call_tool(
             "project-query", {"action": "run-app", "args": {"library": "s", "app": "a", "query": "q"}}
         )

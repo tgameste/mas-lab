@@ -107,6 +107,11 @@ class Action:
             raise ActionError(f"{self.name}: missing {', '.join(missing)}")
         return args
 
+    async def invoke(self, api: ControllerApi, args: dict[str, Any]) -> Any:
+        if args.get("library"):
+            args = {**args, "library": await _library_id(api, str(args["library"]))}
+        return await self.handler(api, args)
+
     def describe(self) -> dict[str, Any]:
         return {
             "name": self.name,
@@ -117,9 +122,48 @@ class Action:
         }
 
 
+def _slug(text: str) -> str:
+    return "-".join(text.lower().replace("_", " ").replace("-", " ").split())
+
+
+async def _scopes(api: ControllerApi) -> list[dict[str, Any]]:
+    return [lib for lib in (await api.call("GET", "/api/libraries")).get("libraries", []) if lib.get("dir")]
+
+
+async def _library_entries(api: ControllerApi) -> list[dict[str, Any]]:
+    """One entry per library or lab: ``library`` is the id routes take; ``title`` is the display name.
+
+    The controller also lists each installed library under its folder name (``library-<id>``) and single apps as
+    scopes of their own; those are dropped, since the app is listed in its library.
+    """
+    libs = await _scopes(api)
+    ids = {lib["dir"] for lib in libs}
+    return [
+        {
+            "library": lib["dir"],
+            "title": lib.get("name") or lib["dir"],
+            "kind": lib.get("kind", "library"),
+            "description": lib.get("description", ""),
+        }
+        for lib in libs
+        if lib.get("kind") != "app"
+        and not (lib["dir"].startswith("library-") and lib["dir"].removeprefix("library-") in ids)
+    ]
+
+
+async def _library_id(api: ControllerApi, given: str) -> str:
+    """Accept a library's id or its display name ("Contact Bio" -> "contact-bio"); libraries win over app scopes."""
+    libs = await _scopes(api)
+    if any(lib["dir"] == given for lib in libs):
+        return given
+    wanted = _slug(given)
+    matches = [lib for lib in libs if wanted in (_slug(lib["dir"]), _slug(lib.get("name") or ""))]
+    matches.sort(key=lambda lib: lib.get("kind") == "app")
+    return matches[0]["dir"] if matches else given
+
+
 async def _list_libraries(api: ControllerApi, args: dict[str, Any]) -> Any:
-    body = await api.call("GET", "/api/libraries")
-    return [{"name": lib.get("name"), "description": lib.get("description", "")} for lib in body.get("libraries", [])]
+    return await _library_entries(api)
 
 
 async def _app_entries(api: ControllerApi, library: str) -> dict[str, Any]:
@@ -149,7 +193,15 @@ async def _list_tools(api: ControllerApi, args: dict[str, Any]) -> Any:
 
 
 async def _list_experiments(api: ControllerApi, args: dict[str, Any]) -> Any:
-    return await api.call("GET", api.path("/api/libraries/{library}/experiments", library=args["library"]))
+    if args.get("library"):
+        return await api.call("GET", api.path("/api/libraries/{library}/experiments", library=args["library"]))
+    found = {}
+    for entry in await _library_entries(api):
+        path = api.path("/api/libraries/{library}/experiments", library=entry["library"])
+        experiments = (await api.call("GET", path)).get("experiments") or []
+        if experiments:
+            found[entry["library"]] = {"kind": entry["kind"], "experiments": [e.get("name") for e in experiments]}
+    return found
 
 
 async def _validate_app(api: ControllerApi, args: dict[str, Any]) -> Any:
@@ -195,7 +247,13 @@ ACTIONS: dict[str, Action] = {
         Action("list-apps", "List the apps in a library", _list_apps, ("library",)),
         Action("get-app", "Read an app's manifest and agent files", _get_app, ("library", "app")),
         Action("list-tools", "List the tools a library provides", _list_tools, ("library",)),
-        Action("list-experiments", "List a library's experiments", _list_experiments, ("library",)),
+        Action(
+            "list-experiments",
+            "List a library's experiments; without a library, every library and lab that has experiments",
+            _list_experiments,
+            (),
+            ("library",),
+        ),
         Action("validate-app", "Validate an app's manifest and agents", _validate_app, ("library", "app")),
         Action("get-job", "Read the status and output of a job", _get_job, ("job_id",)),
         Action(

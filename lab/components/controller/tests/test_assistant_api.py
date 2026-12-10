@@ -175,3 +175,14 @@ def test_a_library_listed_under_several_aliases_loads_once(client, monkeypatch):
     )
     body = client.get("/api/assistant/workflows").json()
     assert [w["name"] for w in body["workflows"]] == ["app-review"] and body["problems"] == []
+
+
+def test_library_listing_says_what_each_scope_is(tmp_path):
+    from mas.lab.controller.manifest_store import _scope_kind
+
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "library.yaml").write_text("name: lib\n")
+    (tmp_path / "x.lab").mkdir()
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app" / "mas.yaml").write_text("kind: MAS\n")
+    assert [_scope_kind(tmp_path / n) for n in ("lib", "x.lab", "app")] == ["library", "lab", "app"]
