@@ -107,6 +107,8 @@ spec:
               mountPath: /tmp
             # observability paths resolve against the agent dir, not the run's --events-file
             - name: contact-bio-traces
+              mountPath: /opt/mas-lab/library-contact-bio/apps/contact-bio-agent/traces
+            - name: contact-bio-agent-traces
               mountPath: /opt/mas-lab/library-contact-bio/apps/contact-bio-agent/agents/traces
       volumes:
         - name: data
@@ -116,6 +118,9 @@ spec:
           emptyDir:
             sizeLimit: 256Mi
         - name: contact-bio-traces
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: contact-bio-agent-traces
           emptyDir:
             sizeLimit: 256Mi
 ---
