@@ -17,8 +17,11 @@ import {
   Typography,
 } from "@open-ui-kit/core";
 
+import { useLocation, useNavigate } from "react-router";
+
+import { scopeHref, useScopeId } from "@/api/scope";
 import { useAssistant, type ThreadMessage } from "./AssistantProvider";
-import { useRuns, useWorkflows, type WorkflowRun } from "./assistantApi";
+import { ASSISTANT_CANVAS_PATH, useRuns, useWorkflows, type CanvasObject, type WorkflowRun } from "./assistantApi";
 import { RunCard } from "./RunCard";
 
 function greeting(): string {
@@ -108,6 +111,16 @@ type Entry = { kind: "message"; at: string; msg: ThreadMessage } | { kind: "run"
 export function ChatThread({ showRuns = true }: { showRuns?: boolean }) {
   const { messages, thinking, sessionRuns, addToCanvas } = useAssistant();
   const end = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const scopeId = useScopeId();
+  const { pathname } = useLocation();
+
+  // Open the canvas so the tile is seen landing; from the side panel it would otherwise appear off screen.
+  const addAndOpen = (object: CanvasObject) => {
+    addToCanvas(object);
+    const canvas = scopeId ? scopeHref(scopeId, ASSISTANT_CANVAS_PATH) : "";
+    if (canvas && pathname !== canvas) navigate(canvas);
+  };
 
   const entries = useMemo<Entry[]>(() => {
     const byId = new Map(sessionRuns.map((r) => [r.id, r]));
@@ -137,7 +150,7 @@ export function ChatThread({ showRuns = true }: { showRuns?: boolean }) {
         e.kind === "message" ? (
           <Bubble key={e.msg.id} msg={e.msg} />
         ) : (
-          <RunCard key={`run-${e.run.id}`} run={e.run} compact onAddObject={addToCanvas} />
+          <RunCard key={`run-${e.run.id}`} run={e.run} compact onAddObject={addAndOpen} />
         ),
       )}
       {thinking && (

@@ -9,10 +9,10 @@ import { useNavigate } from "react-router";
 import { scopeHref, useScopeId } from "@/api/scope";
 import { ActionsTab } from "./ActionsTab";
 import { useAssistant } from "./AssistantProvider";
-import { useRuns } from "./assistantApi";
+import { ASSISTANT_CANVAS_PATH, useRuns } from "./assistantApi";
 import { ChatThread, PromptBox } from "./ChatThread";
 
-export const ASSISTANT_CANVAS_PATH = "assistant";
+export { ASSISTANT_CANVAS_PATH };
 export const PANEL_WIDTH = 440;
 
 export function AssistantPanel() {

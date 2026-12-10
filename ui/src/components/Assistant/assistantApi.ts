@@ -121,6 +121,9 @@ export interface ChatTurn {
 
 export const ACTIVE_STATES: RunStatus[] = ["running", "awaiting_approval"];
 
+/** The AI Canvas page, under the current scope. */
+export const ASSISTANT_CANVAS_PATH = "assistant";
+
 const json = (body: unknown): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },
