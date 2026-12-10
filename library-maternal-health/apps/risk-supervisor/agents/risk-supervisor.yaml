@@ -11,7 +11,7 @@ spec:
       model: any
       temperature: 0
   tools:
-    - ref: maternal-health:tools/assess-maternal-risk.tool.yaml
+    - ref: ../../../tools/assess-maternal-risk.tool.yaml
   context:
     role: >
       You are the front end of the Belmont maternal-health Risk Supervisor. For each

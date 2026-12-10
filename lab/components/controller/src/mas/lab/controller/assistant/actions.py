@@ -10,16 +10,22 @@ something; the engine holds every one of them for a person's approval.
 from __future__ import annotations
 
 import asyncio
+import json
+import shutil
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Awaitable, Callable
 from urllib.parse import quote
 
 import httpx
+from mas.lab.controller.constants import RUN_EVENTS_DIR_PREFIX
 
 TERMINAL_JOB_STATES = {"completed", "failed", "cancelled", "timeout", "interrupted"}
 JOB_POLL_SECONDS = 1.0
 MAX_TEXT = 8_000
+MAX_TOOL_OUTPUT = 200_000
+MAX_TOOL_RESULTS = 10
 
 
 class ActionError(RuntimeError):
@@ -224,7 +230,49 @@ async def _run_app(api: ControllerApi, args: dict[str, Any]) -> Any:
         api.path("/api/libraries/{library}/run-mas", library=args["library"]),
         {"mas_path": entry.get("path") or f"apps/{args['app']}/mas.yaml", "query": args["query"], "timeout": timeout},
     )
-    return await _finished(api, job["job_id"], timeout + 30)
+    view = await _finished(api, job["job_id"], timeout + 30)
+    results = _tool_results(job.get("events_path"))
+    if results:
+        view["tool_results"] = results
+    return view
+
+
+def _drop_records(value: Any) -> Any:
+    # A tool's `record` is its raw payload for machine consumers; the UI never shows it.
+    if isinstance(value, dict):
+        return {k: _drop_records(v) for k, v in value.items() if k != "record"}
+    if isinstance(value, list):
+        return [_drop_records(v) for v in value]
+    return value
+
+
+def _tool_results(events_path: str | None) -> list[dict[str, Any]]:
+    """The JSON object each tool call returned during a run, oldest first, so the UI can render it."""
+    if not events_path:
+        return []
+    path = Path(events_path)
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    finally:
+        run_dir = path.parent.parent
+        if run_dir.name.startswith(RUN_EVENTS_DIR_PREFIX):
+            shutil.rmtree(run_dir, ignore_errors=True)
+    results: list[dict[str, Any]] = []
+    for line in lines:
+        try:
+            event = json.loads(line)
+            if event.get("kind") != "tool_call_end":
+                continue
+            output = event.get("output")
+            if isinstance(output, str) and len(output) <= MAX_TOOL_OUTPUT:
+                output = json.loads(output)
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(output, dict):
+            results.append({"tool": str(event.get("tool_name") or ""), "output": _drop_records(output)})
+    return results[-MAX_TOOL_RESULTS:]
 
 
 async def _run_experiment(api: ControllerApi, args: dict[str, Any]) -> Any:

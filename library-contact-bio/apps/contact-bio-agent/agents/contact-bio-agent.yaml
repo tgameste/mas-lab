@@ -15,13 +15,10 @@ spec:
       model: any
       temperature: 0
   tools:
-    - ref: contact-bio:tools/generate-contact-bio.tool.yaml
-    - ref: contact-bio:tools/generate-contact-bios.tool.yaml
+    - ref: ../../../tools/generate-contact-bio.tool.yaml
+    - ref: ../../../tools/generate-contact-bios.tool.yaml
   skills:
     - cisco-eng-cisco-directory
-  observability:
-    - native:
-        path: traces/events.jsonl
   context:
     intent: Generate seller-facing bios for business contacts from their email address.
     role: |

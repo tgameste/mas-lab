@@ -29,8 +29,8 @@ def _agent() -> dict:
 def test_agent_declares_bio_tools_and_directory_skill():
     spec = _agent()["spec"]
     assert spec["tools"] == [
-        {"ref": "contact-bio:tools/generate-contact-bio.tool.yaml"},
-        {"ref": "contact-bio:tools/generate-contact-bios.tool.yaml"},
+        {"ref": "../../../tools/generate-contact-bio.tool.yaml"},
+        {"ref": "../../../tools/generate-contact-bios.tool.yaml"},
     ]
     assert spec["skills"] == ["cisco-eng-cisco-directory"]
     role = spec["context"]["role"]

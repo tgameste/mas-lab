@@ -363,3 +363,25 @@ async def test_experiments_across_the_project_skip_app_scopes_and_aliases():
     assert found == {"demo": {"kind": "library", "experiments": ["e1"]}}
     asked = {path for _, path, _ in calls if path.endswith("/experiments")}
     assert asked == {"/api/libraries/demo/experiments", "/api/libraries/broken/experiments"}
+
+
+def test_tool_results_come_from_the_run_events_without_raw_records(tmp_path):
+    run_dir = tmp_path / f"{actions_mod.RUN_EVENTS_DIR_PREFIX}x"
+    events = run_dir / "traces" / "events.jsonl"
+    events.parent.mkdir(parents=True)
+    bio = {"email": "a@b.co", "short_bio": "Short.", "record": {"raw": 1}}
+    batch = {"results": [{"email": "c@d.co", "record": {"raw": 2}}]}
+    rows = [
+        {"kind": "tool_call_start", "tool_name": "generate-contact-bio"},
+        {"kind": "tool_call_end", "tool_name": "generate-contact-bio", "output": json.dumps(bio)},
+        {"kind": "tool_call_end", "tool_name": "read_skill_file", "output": "plain text"},
+        {"kind": "tool_call_end", "tool_name": "generate-contact-bios", "output": json.dumps(batch)},
+    ]
+    events.write_text("\n".join(json.dumps(r) for r in rows) + "\nnot json\n", encoding="utf-8")
+
+    assert actions_mod._tool_results(str(events)) == [
+        {"tool": "generate-contact-bio", "output": {"email": "a@b.co", "short_bio": "Short."}},
+        {"tool": "generate-contact-bios", "output": {"results": [{"email": "c@d.co"}]}},
+    ]
+    assert not run_dir.exists()
+    assert actions_mod._tool_results(None) == [] and actions_mod._tool_results(str(events)) == []

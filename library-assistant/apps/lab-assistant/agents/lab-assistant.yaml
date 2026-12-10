@@ -13,10 +13,10 @@ spec:
       model: any
       temperature: 0
   tools:
-    - ref: assistant:tools/project-query.tool.yaml
-    - ref: assistant:tools/list-workflows.tool.yaml
-    - ref: assistant:tools/start-workflow.tool.yaml
-    - ref: assistant:tools/workflow-status.tool.yaml
+    - ref: ../../../tools/project-query.tool.yaml
+    - ref: ../../../tools/list-workflows.tool.yaml
+    - ref: ../../../tools/start-workflow.tool.yaml
+    - ref: ../../../tools/workflow-status.tool.yaml
   context:
     role: |
       You are the AI Assistant inside mas-lab, a workbench for building, running and
