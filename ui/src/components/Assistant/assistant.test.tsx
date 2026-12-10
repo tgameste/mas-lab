@@ -6,7 +6,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { dropEdges, layoutRuns } from "@/pages/AssistantCanvas/AssistantCanvas";
 import { server } from "@/test/server";
 import {
   dropHints,
@@ -145,14 +144,6 @@ describe("workflow helpers", () => {
     expect(missingRequirements(RUN_APP, { library: "samples" })).toEqual(["app"]);
     expect(inputsToAsk(RUN_APP, { library: "samples", app: "qa" }).map((i) => i.name)).toEqual(["query"]);
   });
-
-  it("lays canvas cards out in columns without overlap in a column", () => {
-    const nodes = layoutRuns([run({ id: "a" }), run({ id: "b" }), run({ id: "c" }), run({ id: "d" })]);
-    expect(new Set(nodes.slice(0, 3).map((n) => n.position.x)).size).toBe(3);
-    const fourth = nodes[3];
-    const above = nodes.find((n) => n.position.x === fourth.position.x && n.id !== fourth.id);
-    expect(fourth.position.y).toBeGreaterThan(above?.position.y ?? 0);
-  });
 });
 
 describe("RunCard", () => {
@@ -203,17 +194,6 @@ describe("objects", () => {
     expect(tileWorkflows(all, EVENT)).toEqual([]);
     expect(dropHints(all, CONTACT).map((h) => h.hint)).toEqual(["Drop it on an event"]);
     expect(dropHints(all, EVENT).map((h) => h.hint)).toEqual(["Drop a contact on it"]);
-  });
-
-  it("joins a run to the objects it was started with", () => {
-    const dropped = run({ id: "r9", drop: { subject: CONTACT, target: EVENT } });
-    const single = run({ id: "r3", drop: { subject: CONTACT } });
-    const items = [{ id: CONTACT.key, kind: "object" as const, object: CONTACT, x: 0, y: 0 }];
-    const edges = dropEdges([dropped, single, run(), run({ id: "r2", drop: {} })], items);
-    expect(edges.map((e) => [e.source, e.target])).toEqual([
-      [CONTACT.key, "r9"],
-      [CONTACT.key, "r3"],
-    ]);
   });
 
   it("renders a contact like a bio card and drags it as an object", () => {

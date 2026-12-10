@@ -108,8 +108,19 @@ function Bubble({ msg }: { msg: ThreadMessage }) {
 
 type Entry = { kind: "message"; at: string; msg: ThreadMessage } | { kind: "run"; at: string; run: WorkflowRun };
 
-export function ChatThread({ showRuns = true }: { showRuns?: boolean }) {
-  const { messages, thinking, sessionRuns, addToCanvas } = useAssistant();
+export function ChatThread({
+  showRuns = true,
+  compactObjects = false,
+}: {
+  showRuns?: boolean;
+  /** Beside the canvas: list run results as rows to add, since the canvas shows the full tiles. */
+  compactObjects?: boolean;
+}) {
+  const { messages, thinking, sessionRuns, addToCanvas, canvasItems } = useAssistant();
+  const placed = useMemo(
+    () => (compactObjects ? new Set(canvasItems.filter((i) => i.kind === "object").map((i) => i.id)) : undefined),
+    [compactObjects, canvasItems],
+  );
   const end = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const scopeId = useScopeId();
@@ -150,7 +161,7 @@ export function ChatThread({ showRuns = true }: { showRuns?: boolean }) {
         e.kind === "message" ? (
           <Bubble key={e.msg.id} msg={e.msg} />
         ) : (
-          <RunCard key={`run-${e.run.id}`} run={e.run} compact onAddObject={addAndOpen} />
+          <RunCard key={`run-${e.run.id}`} run={e.run} compact onAddObject={addAndOpen} placed={placed} />
         ),
       )}
       {thinking && (
