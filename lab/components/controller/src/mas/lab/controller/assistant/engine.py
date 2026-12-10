@@ -345,7 +345,7 @@ class RunManager:
             return {"text": await self._asker(str(render(step.prompt or "", namespace)), run)}
         if step.kind == "navigate":
             route = str(render(step.to or "", namespace))
-            if not route.startswith("/") or route.startswith("//"):
+            if not route.startswith("/") or route[1:2] in ("/", "\\"):
                 raise WorkflowError(f"navigate target must be a path inside the UI, got {route!r}")
             return {"route": route}
         return {"approved": True}

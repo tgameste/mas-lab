@@ -127,7 +127,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         if (step.kind !== "navigate" || step.status !== "completed" || followed.current.has(key)) continue;
         followed.current.add(key);
         const route = (step.output as { route?: string } | null)?.route;
-        if (route?.startsWith("/") && !route.startsWith("//") && Date.parse(step.finished_at ?? "") > Date.now() - 60_000) {
+        if (route && /^\/(?![/\\])/.test(route) && Date.parse(step.finished_at ?? "") > Date.now() - 60_000) {
           navigate(route);
         }
       }

@@ -302,3 +302,28 @@ async def test_an_app_job_that_fails_fails_its_step():
     assert failed["steps"][1]["status"] == "failed"
     assert failed["steps"][1]["error"] == "job j1 failed: exit code 1; no tool server"
     assert failed["steps"][2]["status"] == "pending"
+
+
+@pytest.mark.parametrize("library", ["..", ".", ""])
+async def test_dot_segments_cannot_reach_other_routes(library):
+    calls: list = []
+    manager = _manager(calls)
+    run = manager.start_adhoc(
+        "List apps",
+        [{"id": "a", "title": "A", "kind": "action", "action": "list-apps", "with": {"library": library}}],
+    )
+    failed = await _settle(manager, run.id, "failed")
+    assert failed["steps"][0]["status"] == "failed"
+    assert calls == []
+
+
+@pytest.mark.parametrize("where", ["/evil.example", "\\evil.example"])
+async def test_navigate_stays_inside_the_ui(where):
+    manager = _manager([])
+    run = manager.start_adhoc(
+        "Go",
+        [{"id": "n", "title": "N", "kind": "navigate", "to": "/{{ inputs.where }}"}],
+        inputs={"where": where},
+    )
+    failed = await _settle(manager, run.id, "failed")
+    assert "path inside the UI" in failed["steps"][0]["error"]

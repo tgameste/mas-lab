@@ -34,6 +34,10 @@ class ControllerApi:
 
     @staticmethod
     def path(template: str, **segments: str) -> str:
+        # Dot segments survive quoting and the client collapses them, reaching other routes in-process.
+        for name, value in segments.items():
+            if str(value) in ("", ".", ".."):
+                raise ActionError(f"{name!r} must be a name, got {str(value)!r}")
         return template.format(**{k: quote(str(v), safe="") for k, v in segments.items()})
 
     async def call(self, method: str, path: str, body: dict | None = None) -> Any:
