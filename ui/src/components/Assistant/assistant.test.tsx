@@ -255,4 +255,24 @@ describe("objects", () => {
     expect(screen.getByText("Thursday Night Football")).toBeTruthy();
     expect(screen.getByText(/Drag a tile onto another/)).toBeTruthy();
   });
+
+  it("lists a run's objects as rows on the canvas and marks the placed ones", () => {
+    const added: string[] = [];
+    render(
+      <ThemeProvider defaultMode={ThemeMode.Midnight}>
+        <QueryClientProvider client={new QueryClient()}>
+          <RunCard
+            run={run({ status: "completed", objects: [EVENT, CONTACT] })}
+            placed={new Set([CONTACT.key])}
+            onAddObject={(o) => added.push(o.key)}
+          />
+        </QueryClientProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.queryByTestId(`object-${EVENT.key}`)).toBeNull();
+    expect(screen.getByTestId(`row-${EVENT.key}`).getAttribute("draggable")).toBe("true");
+    expect(screen.getByText("On the canvas")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add to canvas" }));
+    expect(added).toEqual([EVENT.key]);
+  });
 });

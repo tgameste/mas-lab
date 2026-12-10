@@ -65,6 +65,10 @@ function factKeys(object: CanvasObject): string[] {
 }
 
 /** The tile as plain text, for the clipboard. */
+export function typeLabel(type: string) {
+  return TYPE_LABEL[type] ?? label(type);
+}
+
 export function objectText(object: CanvasObject, body?: string): string {
   const main = body ?? text(object.fields[VIEWS[object.type]?.body ?? ""]);
   const facts = factKeys(object)
@@ -155,7 +159,7 @@ export function ObjectTile({
       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", gap: 1 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", color: "#99a4b2" }}>
-            {TYPE_LABEL[object.type] ?? label(object.type)}
+            {typeLabel(object.type)}
           </Typography>
           <Typography sx={{ fontWeight: 700, fontSize: 16, lineHeight: "22px", color: "#c7d0db" }}>
             {object.title}

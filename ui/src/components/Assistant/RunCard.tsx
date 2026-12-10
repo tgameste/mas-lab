@@ -13,13 +13,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   assistantKeys,
   decideRun,
+  OBJECT_MIME,
   type CanvasObject,
   type RunDecision,
   type StepRun,
   type StepStatus,
   type WorkflowRun,
 } from "./assistantApi";
-import { ObjectTile } from "./ObjectTile";
+import { ObjectTile, typeLabel } from "./ObjectTile";
 
 export function relativeTime(iso: string | null): string {
   if (!iso) return "";
@@ -165,14 +166,66 @@ function StepRow({
   );
 }
 
+/** A run's result on the canvas: one line to add or drag, so the full tile lives only where it is placed. */
+function ObjectRow({ object, placed, onAdd }: { object: CanvasObject; placed: boolean; onAdd?: (o: CanvasObject) => void }) {
+  return (
+    <Stack
+      direction="row"
+      className="nodrag nopan"
+      draggable
+      onDragStart={(e: React.DragEvent) => {
+        e.dataTransfer.setData(OBJECT_MIME, JSON.stringify(object));
+        e.dataTransfer.effectAllowed = "copyMove";
+      }}
+      data-testid={`row-${object.key}`}
+      sx={{
+        alignItems: "center",
+        gap: 1,
+        px: 1.5,
+        py: 1,
+        border: "1px solid #ffffff1a",
+        borderRadius: "8px",
+        bgcolor: "#131a23cc",
+        cursor: "grab",
+      }}
+    >
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography sx={{ fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", color: "#99a4b2" }}>
+          {typeLabel(object.type)}
+        </Typography>
+        <Typography noWrap sx={{ fontSize: 14, fontWeight: 700, color: "#c7d0db" }}>
+          {object.title}
+        </Typography>
+        {object.subtitle && (
+          <Typography noWrap sx={{ fontSize: 12, color: "#99a4b2" }}>
+            {object.subtitle}
+          </Typography>
+        )}
+      </Box>
+      {placed ? (
+        <Typography sx={{ fontSize: 12, color: "#99a4b2", flexShrink: 0 }}>On the canvas</Typography>
+      ) : (
+        onAdd && (
+          <Button size="small" variant="secondary" onClick={() => onAdd(object)} sx={{ flexShrink: 0 }}>
+            Add to canvas
+          </Button>
+        )
+      )}
+    </Stack>
+  );
+}
+
 export function RunCard({
   run,
   compact = false,
   onAddObject,
+  placed,
 }: {
   run: WorkflowRun;
   compact?: boolean;
   onAddObject?: (object: CanvasObject) => void;
+  /** On the canvas: the keys of objects already placed there. Results then show as rows, not full tiles. */
+  placed?: Set<string>;
 }) {
   const queryClient = useQueryClient();
   const decide = useMutation({
@@ -242,11 +295,17 @@ export function RunCard({
       {(run.objects?.length ?? 0) > 0 && (
         <Stack sx={{ mt: 2, gap: 1.5 }}>
           <Typography variant="caption" sx={{ color: "text.secondary" }}>
-            Drag a tile onto another on the canvas to put it to work.
+            {placed
+              ? "Add the ones you want to the canvas, or drag one onto a tile there."
+              : "Drag a tile onto another on the canvas to put it to work."}
           </Typography>
-          {run.objects?.map((object) => (
-            <ObjectTile key={object.key} object={object} onAdd={onAddObject} />
-          ))}
+          {run.objects?.map((object) =>
+            placed ? (
+              <ObjectRow key={object.key} object={object} placed={placed.has(object.key)} onAdd={onAddObject} />
+            ) : (
+              <ObjectTile key={object.key} object={object} onAdd={onAddObject} />
+            ),
+          )}
         </Stack>
       )}
       {decide.error && (

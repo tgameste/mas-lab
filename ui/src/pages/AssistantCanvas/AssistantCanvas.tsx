@@ -57,7 +57,7 @@ const CARD_WIDTH = 460;
 const GAP = 48;
 const COLUMNS = 3;
 
-type RunNode = Node<{ run: WorkflowRun; onAdd: (o: CanvasObject) => void }, "run">;
+type RunNode = Node<{ run: WorkflowRun; onAdd: (o: CanvasObject) => void; placed: Set<string> }, "run">;
 type ObjectNode = Node<
   { object: CanvasObject; highlight: boolean; onRemove: (id: string) => void; onAsk: (o: CanvasObject) => void },
   "object"
@@ -109,7 +109,7 @@ function RunNodeView({ data }: NodeProps<RunNode>) {
         <Typography variant="caption">Workflow run</Typography>
       </Stack>
       <Box className="nodrag nowheel" sx={{ cursor: "default" }}>
-        <RunCard run={data.run} onAddObject={data.onAdd} />
+        <RunCard run={data.run} onAddObject={data.onAdd} placed={data.placed} />
       </Box>
     </Box>
   );
@@ -218,12 +218,12 @@ export function layoutRuns(runs: WorkflowRun[]): RunNode[] {
     const column = heights.indexOf(Math.min(...heights));
     const y = heights[column];
     heights[column] +=
-      140 + run.steps.length * 64 + (run.summary ? 160 : 0) + (run.objects?.length ?? 0) * 260 + GAP;
+      140 + run.steps.length * 64 + (run.summary ? 160 : 0) + (run.objects?.length ?? 0) * 72 + GAP;
     return {
       id: run.id,
       type: "run",
       position: { x: column * (CARD_WIDTH + GAP), y },
-      data: { run, onAdd: () => undefined },
+      data: { run, onAdd: () => undefined, placed: new Set<string>() },
       draggable: true,
       dragHandle: ".run-drag",
     };
@@ -261,9 +261,11 @@ function Canvas({ runs, fit, onAsk }: { runs: WorkflowRun[]; fit: FitViewOptions
 
   const derived = useMemo<AnyNode[]>(() => {
     const placed = new Map(canvasItems.map((i) => [i.id, i]));
+    const onCanvas = new Set(canvasItems.filter((i) => i.kind === "object").map((i) => i.id));
     const runNodes = layoutRuns(runs).map((node) => {
       const item = placed.get(node.id);
-      return { ...node, position: item ? { x: item.x, y: item.y } : node.position, data: { ...node.data, onAdd: addToCanvas } };
+      const position = item ? { x: item.x, y: item.y } : node.position;
+      return { ...node, position, data: { ...node.data, onAdd: addToCanvas, placed: onCanvas } };
     });
     const objectNodes: ObjectNode[] = canvasItems
       .filter((i): i is CanvasItem & { object: CanvasObject } => i.kind === "object" && Boolean(i.object))
