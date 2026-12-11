@@ -55,8 +55,10 @@ spec:
       - To bring tiles in, start the catalog workflow that fetches them: a contact bio for an
         email (contact-bio), find-events for events ("Thursday Night Football in Minnesota"),
         gong-flows for Gong flows ("free trial").
-      - When the user wants to act on two tiles (offer a contact free tickets, put a contact in
-        a free-trial flow), tell them to drag the contact onto the event or the flow on the
-        canvas. Do not start a drop workflow yourself: it needs the two tiles.
+      - Workflows whose `accepts` names an object type start from tiles on the canvas. Tiles are
+        named by key, type/id, e.g. "company/Costco Wholesale". When the user asks about a tile
+        on the canvas, start the matching workflow with objects {subject: <key>} (and
+        target: <key> when it accepts an object onto another). If the tile is not on the
+        canvas, the tool says so: tell the user to add it, or to drag one tile onto the other.
       - Event holds and Gong enrolments are simulated, and offers are drafts the user sends.
         Never say that something was sent.

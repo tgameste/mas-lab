@@ -12,7 +12,8 @@ metadata:
 spec:
   description: >
     Start a workflow by catalog name, or compose an ad-hoc one from steps
-    (kinds: action, ask, navigate, approval). Templates such as {{ inputs.app }} and
+    (kinds: action, ask, navigate, approval). A workflow that accepts objects takes canvas
+    tiles by key in objects (subject, and target for a drop). Templates such as {{ inputs.app }} and
     {{ steps.<id>.output }} carry values between steps. Steps that run or change
     something wait for the user's approval in the UI. Returns the run once it waits for approval, ends or fails.
 
@@ -24,6 +25,10 @@ spec:
     - name: inputs
       type: object
       description: "Workflow inputs as strings."
+      required: false
+    - name: objects
+      type: object
+      description: "Canvas tile keys for a workflow that accepts objects: subject, and target for a drop."
       required: false
     - name: library
       type: string

@@ -11,7 +11,7 @@ import pytest
 import yaml
 from mas.lab.controller.assistant import engine as engine_mod
 from mas.lab.controller.assistant.engine import RunManager
-from mas.lab.controller.assistant.workflows import load_catalog
+from mas.lab.controller.assistant.workflows import load_catalog, parse_workflow
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = {
@@ -115,3 +115,40 @@ def test_tools_drive_the_engine_from_a_worker_thread(tools, monkeypatch):
             "start-workflow", {"workflow": "run-app", "inputs": {"query": "q"}}
         )
         assert "needs a selected library" in missing["error"]
+
+
+def test_the_assistant_starts_a_workflow_from_a_tile_on_its_canvas(tools, monkeypatch):
+    import httpx
+
+    async def asker(prompt, run):
+        return "summary"
+
+    manager = RunManager(lambda: httpx.AsyncClient(base_url="http://c"), asker)
+    monkeypatch.setattr(engine_mod, "_manager", manager)
+    from mas.lab.controller.assistant import chat
+
+    events = parse_workflow(
+        {
+            "name": "events-for-company",
+            "title": "Find events",
+            "accepts": {"object": "company"},
+            "steps": [{"id": "go", "title": "Open", "kind": "navigate", "to": "/events/{{ objects.subject.id }}"}],
+        }
+    )
+    monkeypatch.setattr(chat, "catalog", lambda: ({"events-for-company": events}, []))
+    acme = {"key": "company/Acme", "type": "company", "id": "Acme", "title": "Acme"}
+    manager.save_canvas("s1", [{"id": acme["key"], "kind": "object", "object": acme, "x": 0, "y": 0}])
+    token = engine_mod.CHAT_SESSION.set("s1")
+    try:
+        with _Loop() as loop:
+            manager.loop = loop
+            start = tools.StartWorkflowTool().call_tool
+            run = start("start-workflow", {"workflow": "events-for-company", "objects": {"subject": "company/Acme"}})
+            assert run["status"] == "completed", run
+            assert run["steps"][0]["output"] == {"route": "/events/Acme"}
+            assert manager.get(run["run_id"]).session_id == "s1"
+
+            absent = start("start-workflow", {"workflow": "events-for-company", "objects": {"subject": "company/Nope"}})
+            assert "the user adds the tile there first" in absent["error"]
+    finally:
+        engine_mod.CHAT_SESSION.reset(token)

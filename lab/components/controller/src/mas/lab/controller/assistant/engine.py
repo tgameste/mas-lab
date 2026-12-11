@@ -246,6 +246,13 @@ class RunManager:
         """What a conversation has placed on its canvas: objects and runs, with positions."""
         return self._canvases.get(session_id, [])
 
+    def canvas_object(self, session_id: str, key: str) -> dict[str, Any]:
+        """An object the conversation placed on its canvas, by its key (``type/id``)."""
+        for item in self.canvas(session_id):
+            if item.get("kind") == "object" and item.get("id") == key and item.get("object"):
+                return item["object"]
+        raise WorkflowError(f"no {key!r} on this conversation's canvas; the user adds the tile there first")
+
     def save_canvas(self, session_id: str, items: list[dict[str, Any]]) -> None:
         self._canvases.pop(session_id, None)
         self._canvases[session_id] = items

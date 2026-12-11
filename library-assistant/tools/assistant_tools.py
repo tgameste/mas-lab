@@ -75,6 +75,13 @@ SETTLE_SECONDS = 30
 SETTLE_POLL_SECONDS = 0.5
 
 
+def _chat_session() -> str:
+    """The chat thread this tool call belongs to; read on the worker thread, where the turn's context is."""
+    from mas.lab.controller.assistant.engine import CHAT_SESSION
+
+    return CHAT_SESSION.get()
+
+
 def _context(arguments: Dict[str, Any]) -> Dict[str, str]:
     return {k: str(arguments[k]) for k in ("library", "app") if arguments.get(k)}
 
@@ -158,7 +165,9 @@ class StartWorkflowTool(ToolContract):
                 "name": self.NAME,
                 "description": (
                     "Start a workflow: a catalog one by `workflow` name, or an ad-hoc one from `steps` when no "
-                    "catalog workflow fits. Steps are {id, title, kind: action|ask|navigate|approval, action, "
+                    "catalog workflow fits. A workflow that `accepts` objects takes canvas tiles by key in "
+                    "`objects`: {subject: 'company/Acme'} or, for a drop, {subject: <key>, target: <key>}. "
+                    "Steps are {id, title, kind: action|ask|navigate|approval, action, "
                     "with, prompt, to, message}; templates like {{ inputs.app }} or {{ steps.<id>.output }} "
                     "carry values between steps. Steps that run or change something wait for the user's "
                     "approval. Returns the run once it waits for approval, ends or fails (or after 30s)."
@@ -168,6 +177,10 @@ class StartWorkflowTool(ToolContract):
                     "properties": {
                         "workflow": {"type": "string", "description": "Catalog workflow name."},
                         "inputs": {"type": "object", "description": "Workflow inputs as strings."},
+                        "objects": {
+                            "type": "object",
+                            "description": "Canvas tile keys for a workflow that accepts objects: subject, target.",
+                        },
                         "library": {"type": "string", "description": "The library the user is working in."},
                         "app": {"type": "string", "description": "The app the user is working on, if any."},
                         "title": {"type": "string", "description": "Title for an ad-hoc workflow."},
@@ -185,6 +198,8 @@ class StartWorkflowTool(ToolContract):
             manager, chat = _engine()
             inputs = {k: str(v) for k, v in (arguments.get("inputs") or {}).items()}
             context = _context(arguments)
+            session = _chat_session()
+            keys = arguments.get("objects") or {}
 
             def start() -> Dict[str, Any]:
                 if arguments.get("workflow"):
@@ -192,7 +207,19 @@ class StartWorkflowTool(ToolContract):
                     workflow = workflows.get(arguments["workflow"])
                     if workflow is None:
                         raise ValueError(f"no workflow {arguments['workflow']!r}; call list-workflows")
-                    run = manager.start(workflow, inputs=inputs, context=context, origin="assistant")
+                    drop = {
+                        role: manager.canvas_object(session, str(keys[role]))
+                        for role in ("subject", "target")
+                        if keys.get(role)
+                    }
+                    run = manager.start(
+                        workflow,
+                        inputs=inputs,
+                        context=context,
+                        origin="assistant",
+                        session_id=session,
+                        drop=drop or None,
+                    )
                 elif arguments.get("steps"):
                     run = manager.start_adhoc(
                         arguments.get("title") or "", arguments["steps"], inputs=inputs, context=context
