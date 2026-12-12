@@ -65,16 +65,26 @@ function headers(extra?: HeadersInit): Headers {
   return h;
 }
 
+function errorMessage(detail: unknown, status: number): string {
+  if (typeof detail === "string" && detail) return detail;
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) =>
+        item && typeof item === "object" && "msg" in item ? String((item as { msg: unknown }).msg) : "",
+      )
+      .filter(Boolean);
+    if (parts.length) return parts.join("; ");
+  }
+  if (detail && typeof detail === "object" && "reason" in detail) {
+    return String((detail as { reason: unknown }).reason);
+  }
+  return `Request failed with status ${status}`;
+}
+
 async function parseError(response: Response): Promise<ApiError> {
   const body = await response.json().catch(() => null);
   const detail = body?.detail ?? body;
-  const message =
-    typeof detail === "string"
-      ? detail
-      : detail?.reason
-        ? String(detail.reason)
-        : `Request failed with status ${response.status}`;
-  return new ApiError(message, response.status, detail);
+  return new ApiError(errorMessage(detail, response.status), response.status, detail);
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
@@ -98,7 +108,11 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
 }
 
 export async function apiJson<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await apiFetch(path, init);
+  const requestHeaders = new Headers(init.headers);
+  if (init.body != null && !requestHeaders.has("Content-Type")) {
+    requestHeaders.set("Content-Type", "application/json");
+  }
+  const response = await apiFetch(path, { ...init, headers: requestHeaders });
   if (!response.ok) {
     throw await parseError(response);
   }

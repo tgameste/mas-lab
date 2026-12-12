@@ -1,0 +1,17 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# Each row of a batch becomes a contact. Batch rows carry no name, so the email is the title.
+name: contact-bio-contacts
+tool: generate-contact-bios
+type: contact
+each: results
+id: email
+title: email
+subtitle: title
+fields:
+  email: email
+  title: title
+  company: company
+  identity_confidence: identity_confidence
+  identity_note: identity_note
+  short_bio: short_bio

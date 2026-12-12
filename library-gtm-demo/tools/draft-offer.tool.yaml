@@ -1,0 +1,59 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: draft-offer
+  description: "Save a drafted free-ticket offer for a contact; nothing is sent."
+  version: "0.1.0"
+  tags: [events, sales, demo]
+
+spec:
+  description: "Save a drafted free-ticket offer for a contact; nothing is sent. GTM demo: sample data, simulated changes."
+
+  parameters:
+    - name: event_id
+      type: string
+      description: "The event's id."
+      required: true
+      examples: ["nfl-tnf-min-chi-2026-12-17"]
+    - name: contact_email
+      type: string
+      description: "The contact's email."
+      required: true
+      examples: ["jane.doe@example.com"]
+    - name: contact_name
+      type: string
+      description: "The contact's name."
+      required: true
+      examples: ["Jane Doe"]
+    - name: seats
+      type: integer
+      description: "How many seats."
+      required: true
+      examples: [2]
+    - name: subject
+      type: string
+      description: "The offer email's subject line."
+      required: true
+      examples: ["Join us for Thursday Night Football"]
+    - name: body
+      type: string
+      description: "The offer email's body."
+      required: true
+      examples: ["Hi Jane, ..."]
+    - name: hold_id
+      type: string
+      description: "The hold from hold-seats, if any."
+      required: false
+      examples: ["hold-0123456789"]
+
+  timeout_seconds: 30
+  read_only: false
+  open_world: false
+
+  impl:
+    kind: python
+    module_path: ./gtm_tools.py
+    class_name: DraftOfferTool

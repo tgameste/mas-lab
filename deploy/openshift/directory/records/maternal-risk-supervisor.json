@@ -1,0 +1,24 @@
+{
+  "name": "maternal-risk-supervisor",
+  "version": "v0.2.0",
+  "schema_version": "1.1.0",
+  "description": "Maternal risk supervisor, ruleset 0.2. It discovers the pre-eclampsia, cardiovascular, and hypertension agents, admits their assessments through the contract enforcement point, and opens a provider decision gate when an authorized agent recommends HIGH. The supervisor cannot execute the classification change.",
+  "authors": [
+    "Cisco"
+  ],
+  "created_at": "2026-12-11T21:00:00Z",
+  "skills": [
+    {
+      "id": 140202,
+      "name": "science_specialized/healthcare_clinical/clinical_decision_support"
+    }
+  ],
+  "locators": [
+    {
+      "type": "container_image",
+      "urls": [
+        "https://containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-0.2"
+      ]
+    }
+  ]
+}

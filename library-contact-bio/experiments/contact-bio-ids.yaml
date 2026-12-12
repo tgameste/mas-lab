@@ -1,0 +1,16 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# One scenario, one run per email. Observability is the agent binding and
+# controls/contact-bio-observability.yaml (native events.jsonl and Splunk OTLP).
+experiment:
+  name: contact-bio-ids
+  description: >
+    Seller-facing bios for a.christodoulou@logicom.net, ankotagi@cisco.com,
+    and jill.boy@duke.edu. Native events go to traces/events.jsonl and OTLP
+    traces go to Splunk Observability Cloud realm us1.
+  application:
+    manifest: ../apps/contact-bio-agent/mas.yaml
+  dataset:
+    path: ../datasets/contact-bio-ids.yaml
+  run:
+    n_runs: 1

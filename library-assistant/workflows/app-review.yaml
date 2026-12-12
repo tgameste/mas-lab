@@ -1,0 +1,38 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+name: app-review
+title: App review
+description: Read an app's manifest and agents, validate them, and summarise what it does and what to fix.
+command: /review
+requires: [library, app]
+inputs:
+  - name: library
+    description: The library that holds the app.
+  - name: app
+    description: The app to review.
+steps:
+  - id: read
+    title: Read the app
+    kind: action
+    action: get-app
+    with: {library: "{{ inputs.library }}", app: "{{ inputs.app }}"}
+  - id: validate
+    title: Validate manifest and agents
+    kind: action
+    action: validate-app
+    with: {library: "{{ inputs.library }}", app: "{{ inputs.app }}"}
+  - id: tools
+    title: List the library's tools
+    kind: action
+    action: list-tools
+    with: {library: "{{ inputs.library }}"}
+  - id: summary
+    title: Write the review
+    kind: ask
+    prompt: |
+      Review the app {{ inputs.library }}:{{ inputs.app }}.
+      What it does, its agents and the tools they use, and anything to fix.
+      Manifest: {{ steps.read.output.mas_yaml }}
+      Agents: {{ steps.read.output.agents }}
+      Validation: {{ steps.validate.output }}
+      Tools available in the library: {{ steps.tools.output }}

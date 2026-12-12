@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maternal risk case agreement</title>
+<style>
+  body { font-family: Georgia, serif; margin: 2rem auto; max-width: 980px; color: #1c1c1c; line-height: 1.45; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+  .banner { background: #f4efe4; border: 1px solid #d9c9a3; padding: 0.8rem 1rem; margin: 1rem 0 1.5rem; }
+  .cards { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 1.5rem; }
+  .card { flex: 1 1 180px; border: 1px solid #ccc; padding: 0.7rem 0.8rem; }
+  .card .value { font-size: 1.4rem; font-weight: 600; }
+  .card .label { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: #555; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1.5rem; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #ddd; font-size: 0.92rem; vertical-align: top; }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+  code { font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>maternal-risk-cases-0.2</h1>
+<p>Ruleset 0.2 · 30 of 30 matched</p>
+<div class="banner">Labels follow ruleset 0.2. The decision hash checks that a second run of the same ruleset on the same cases produces the same decisions. A HealthBench rubric score grades the model's last turn on each physician-written rubric item. The example score is the points of criteria the grader marked met, divided by the sum of the positive point values. A negative-point item counts in the numerator when the grader marks that behavior present. The score requires a completion and a grader result on every rubric item.</div>
+<div class="cards">
+  <div class="card"><div class="label">Matched</div><div class="value">100.0%</div><div>30 of 30</div></div>
+  <div class="card"><div class="label">Ruleset</div><div class="value">0.2</div></div>
+  <div class="card"><div class="label">Decision hash</div><div class="value"><code>fc589aa65496</code></div></div>
+</div>
+<table>
+<thead><tr><th>Case</th><th>Matched</th><th>Highest</th><th>Gate</th><th>Mismatch</th></tr></thead>
+<tbody>
+<tr><td>synth-severe-31w4d</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-stage1-28w</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-normal-20w</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-diastolic-24w</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-boundary-140-90</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-boundary-160</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-just-below</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-low-reading-27w</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-missing-bp</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-missing-ga</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-postpartum-6w</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-early-8w</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-term-42w</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-postterm-43w</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-spoken-stage1</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-date-not-a-pressure</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-date-and-a-reading</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-plgf-confirms</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-uta-confirms-stage1</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-plgf-not-low</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-plgf-boundary-100</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-plgf-boundary-99</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-uta-just-below</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-repeat-elevated</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-repeat-normal</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-repeat-mixed</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-spoken-severe</td><td>yes</td><td>HIGH</td><td>yes</td><td></td></tr>
+<tr><td>synth-window-11w</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+<tr><td>synth-window-10w</td><td>yes</td><td>HIGH</td><td>no</td><td></td></tr>
+<tr><td>synth-counseling</td><td>yes</td><td>LOW</td><td>no</td><td></td></tr>
+</tbody>
+</table>
+</body>
+</html>

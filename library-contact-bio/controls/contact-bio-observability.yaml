@@ -1,0 +1,20 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# Native events plus Splunk Observability Cloud (realm us1).
+# The ingest token is the secret splunk-access-token, never a value in this file.
+# This URL is Splunk's OTLP trace path and is used as given.
+apiVersion: control/v1
+kind: Control
+metadata:
+  name: contact-bio-observability
+spec:
+  observability:
+    - native:
+        path: traces/events.jsonl
+    - otel:
+        otlp_endpoint: https://ingest.us1.observability.splunkcloud.com/v2/trace/otlp
+        app_name: contact-bio-agent
+        realtime: true
+        headers:
+          X-SF-Token:
+            secret: splunk-access-token

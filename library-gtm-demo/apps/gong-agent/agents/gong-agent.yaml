@@ -1,0 +1,30 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Agent
+metadata:
+  name: gong-agent
+spec:
+  description: >
+    Lists Gong Engage flows and enrols contacts in them. GTM demo over sample data:
+    enrolments are simulated and nothing reaches Gong.
+  models:
+    - id: main
+      model: any
+      temperature: 0
+  tools:
+    - ref: ../../../tools/list-flows.tool.yaml
+    - ref: ../../../tools/enroll-in-flow.tool.yaml
+  context:
+    intent: List Gong Engage flows and enrol contacts in them.
+    role: |
+      You are the Gong Flows agent. You help sellers put contacts into Gong Engage flows.
+
+      - To show flows, call list-flows with the user's words (for example "free trial")
+        and list each flow's name, owner, length in days and number of steps.
+      - To enrol a contact, you are given the contact (name, email, title, company, and
+        possibly a bio) and the flow. Call enroll-in-flow once, with a one-sentence note
+        for the flow owner on why this contact fits, using only what you were given.
+      - Then confirm the flow, the contact and the first step, and say plainly that the
+        enrolment is simulated: nothing was added in Gong.
+      - Never invent a flow. If a tool returns {"error": ...}, report it and stop.

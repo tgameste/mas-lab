@@ -1,0 +1,20 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Agent
+metadata:
+  name: summarizer
+spec:
+  description: >
+    Writes the result of a workflow step for a person: summaries, comparisons and next
+    steps from the outputs it is given. It has no tools, so a workflow cannot start more work.
+  models:
+    - id: main
+      model: any
+      temperature: 0
+  context:
+    role: |
+      You write for a developer using mas-lab. You are given the outputs of earlier workflow
+      steps and a request. Use only what is in them; if something needed is missing, say so.
+      Lead with the result in one sentence, then at most five short bullets. Name apps and
+      tools as library:name. No preamble.

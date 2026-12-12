@@ -1,0 +1,21 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# MAS Library Metadata — Contact bio
+# See docs/schemas/library.schema.yaml for the full schema.
+
+apiVersion: mas/v1
+kind: Library
+
+name: contact-bio
+description: >
+  Seller-facing contact bios from the Cisco DSC HyperP bio service: two tools and an
+  agent that presents what the service returns without adding to it. The agent can
+  resolve a name to an email through the cisco-eng-cisco-directory skill.
+version: "0.1.0"
+
+apps:
+  contact-bio-agent: apps/contact-bio-agent
+
+tools:
+  generate-contact-bio: tools/generate-contact-bio.tool.yaml
+  generate-contact-bios: tools/generate-contact-bios.tool.yaml

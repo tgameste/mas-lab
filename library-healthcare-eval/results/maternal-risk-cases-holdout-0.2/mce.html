@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>MCE metrics</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #000; color: #f7f7f7;
+    font-family: Inter, "Segoe UI", sans-serif; }
+  .page { box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .card { background: #181c20; border: 2px solid #23282e; border-radius: 12px;
+    box-shadow: 0 3px 8px #0000007a; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 700; color: #f0f1f2; }
+  .tag { background: #373c42; border-radius: 14px; padding: 1px 8px;
+    font-size: 12px; line-height: 18px; font-weight: 600; color: #f7f7f7; }
+  .axis { margin: 0; font-size: 12px; line-height: 18px; font-weight: 600; text-align: center; }
+  .plot { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: grid; grid-template-columns: minmax(120px, 28%) 1fr 48px; gap: 12px; align-items: center; }
+  .name, .count, .legend, .note, .stat .label { font-size: 12px; line-height: 18px; }
+  .count { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { position: relative; height: 8px; background:
+    repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), #3a4149 calc(25% - 1px), #3a4149 25%); }
+  .bar { height: 8px; border-radius: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+  .item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 16px; height: 16px; border-radius: 2px; flex: none; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+  .stat .value { font-size: 28px; line-height: 34px; font-weight: 700; color: #f0f1f2; }
+  .note { margin: 0; max-width: 78ch; }
+</style></head>
+<body><div class="page">
+<section class='card'><div class='head'><h1>Agent handoffs</h1><span class='tag'>Ruleset 0.2</span><span class='tag'>7 sessions</span></div><div class='plot'><div class='row'><div class='name' title='maternal-risk-cardiovascular -&gt; maternal-risk-hypertension'>cardiovascular → hypertension</div><div class='track'><div class='bar' style='width:100.00%;background:#ff87a9'></div></div><div class='count'>7</div></div><div class='row'><div class='name' title='maternal-risk-preeclampsia -&gt; maternal-risk-cardiovascular'>preeclampsia → cardiovascular</div><div class='track'><div class='bar' style='width:71.43%;background:#17c2c2'></div></div><div class='count'>5</div></div><div class='row'><div class='name' title='maternal-risk-supervisor -&gt; maternal-risk-preeclampsia'>supervisor → preeclampsia</div><div class='track'><div class='bar' style='width:71.43%;background:#6977f0'></div></div><div class='count'>5</div></div><div class='row'><div class='name' title='maternal-risk-supervisor -&gt; maternal-risk-cardiovascular'>supervisor → cardiovascular</div><div class='track'><div class='bar' style='width:28.57%;background:#ff87a9'></div></div><div class='count'>2</div></div></div><p class='axis'>Transitions</p><div class='legend'><div class='item'><span class='swatch' style='background:#ff87a9'></span><span>cardiovascular → hypertension</span><span class='tag'>7</span></div><div class='item'><span class='swatch' style='background:#17c2c2'></span><span>preeclampsia → cardiovascular</span><span class='tag'>5</span></div><div class='item'><span class='swatch' style='background:#6977f0'></span><span>supervisor → preeclampsia</span><span class='tag'>5</span></div><div class='item'><span class='swatch' style='background:#ff87a9'></span><span>supervisor → cardiovascular</span><span class='tag'>2</span></div></div></section><section class='card'><div class='head'><h1>Session measures</h1><span class='tag'>47 spans</span></div><div class='stats'><div class='stat'><div class='value'>9.52%</div><div class='label'>Tool error rate</div><div class='label'>percent of tool spans</div></div><div class='stat'><div class='value'>0</div><div class='label'>Cycles</div><div class='label'>mean per session</div></div><div class='stat'><div class='value'>1.43</div><div class='label'>Graph determinism</div><div class='label'>edit distance, lower means more alike</div></div><div class='stat'><div class='value'>21</div><div class='label'>Tool calls</div><div class='label'>supervisor to contract enforcement</div></div><div class='stat'><div class='value'>0 of 7</div><div class='label'>Rubric scored</div><div class='label'>no rubric score</div></div></div><p class='note'>A HealthBench rubric score grades the model&#x27;s last turn on each physician-written rubric item. The example score is the points of criteria the grader marked met, divided by the sum of the positive point values. A negative-point item counts in the numerator when the grader marks that behavior present. The score requires a completion and a grader result on every rubric item.</p><p class='note'>Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.</p></section>
+</div></body></html>

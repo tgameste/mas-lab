@@ -1,0 +1,42 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mas-lab-library-assistant"
+version = "0.1.0"
+description = "The mas-lab AI Assistant: an agent that answers questions about a project and drives its workflows."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+authors = [{name = "Cisco Demand Data Services"}]
+dependencies = [
+    "mas-lab-runtime",
+]
+
+[project.entry-points."mas.runtime.manifest_libraries"]
+assistant = "mas.library.assistant"
+
+# Checkout layout stays flat (apps/, tools/, workflows/, library.yaml at the library root).
+# Hatch remaps those directories into the Python package only when building the wheel.
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "apps",
+  "tools",
+  "workflows",
+  "library.yaml",
+  "src/mas",
+  "README.md",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mas"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"apps" = "src/mas/library/assistant/apps"
+"tools" = "src/mas/library/assistant/tools"
+"workflows" = "src/mas/library/assistant/workflows"
+"library.yaml" = "src/mas/library/assistant/library.yaml"

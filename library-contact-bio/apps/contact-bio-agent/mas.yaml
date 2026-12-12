@@ -1,0 +1,24 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: MAS
+metadata:
+  name: contact-bio-agent
+  description: >
+    Generates accurate, seller-facing professional bios for business contacts from their
+    email address through the Cisco DSC HyperP bio service. A name is resolved to an
+    email with the cisco-eng-cisco-directory skill before the bio tools run.
+intent:
+  summary: >
+    Generate seller-facing bios (executive bio, short bio, profile with identity
+    confidence, company bio and pipeline snapshot) for one contact or up to ten.
+spec:
+  agency:
+    agents:
+      - id: contact-bio-agent
+        ref: agents/contact-bio-agent.yaml
+  workflow:
+    entry: contact-bio-agent
+    nodes:
+      - id: contact-bio-agent
+        role: coordinator

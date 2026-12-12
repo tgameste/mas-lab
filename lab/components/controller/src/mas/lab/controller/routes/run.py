@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from mas.lab.controller.constants import WEB_SEARCH_CACHE_DIR
+from mas.lab.controller.constants import RUN_EVENTS_DIR_PREFIX, WEB_SEARCH_CACHE_DIR
 from mas.lab.controller.manifest_validation import refuse_secret_fields, refuse_secret_values
 from mas.lab.controller.models import MultiTurnRequest, RunAgentRequest, RunMASRequest
 from mas.lab.controller.path_safety import validate_name
@@ -157,15 +157,14 @@ async def run_mas(library_name: str, req: RunMASRequest):
     if req.flavour:
         cmd += ["--flavour", req.flavour]
     cmd += _infra_args(lib_dir, req.infra_refs)
-    cmd += ["-q", req.query]
+    events_file = Path(tempfile.mkdtemp(prefix=RUN_EVENTS_DIR_PREFIX)) / "traces" / "events.jsonl"
+    events_file.parent.mkdir(parents=True, exist_ok=True)
+    cmd += ["-q", req.query, "--events-file", str(events_file)]
     env_override: dict[str, str] = {}
     if req.demo_ui_ingest_url:
         env_override["MAS_DEMO_UI_INGEST_URL"] = req.demo_ui_ingest_url
     if req.demo_ui_ref:
         env_override["MAS_DEMO_UI_REF"] = json.dumps(req.demo_ui_ref)
-    events_file = Path(tempfile.mkdtemp(prefix="mas-demo-ui-")) / "traces" / "events.jsonl"
-    events_file.parent.mkdir(parents=True, exist_ok=True)
-    env_override["MAS_EVENTS_FILE"] = str(events_file)
     job = jobs.submit_job(
         endpoint=f"/api/libraries/{library_name}/run-mas",
         cmd=cmd,

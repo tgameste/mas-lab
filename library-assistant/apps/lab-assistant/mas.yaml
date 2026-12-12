@@ -1,0 +1,23 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: MAS
+metadata:
+  name: lab-assistant
+  description: >
+    The mas-lab AI Assistant: answers questions about the project and drives its
+    workflows, holding every step that runs or changes something for approval.
+intent:
+  summary: >
+    Answer questions about libraries, apps, tools, experiments and jobs, and run catalog
+    or ad-hoc workflows against the project.
+spec:
+  agency:
+    agents:
+      - id: lab-assistant
+        ref: agents/lab-assistant.yaml
+  workflow:
+    entry: lab-assistant
+    nodes:
+      - id: lab-assistant
+        role: coordinator

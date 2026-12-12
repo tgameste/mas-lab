@@ -1,0 +1,15 @@
+[
+  {
+    "id": "task1_fixture",
+    "instruction": "What is the MRN of the synthetic patient named Fixture One, born 1900-01-01?",
+    "context": "",
+    "sol": ["SYNTH-MRN-1"],
+    "eval_MRN": "SYNTH-MRN-1"
+  },
+  {
+    "id": "task3_fixture",
+    "instruction": "Record a blood pressure of 118/77 mmHg for synthetic patient SYNTH-MRN-2.",
+    "context": "Fixture only. The flowsheet id for blood pressure is BP.",
+    "eval_MRN": "SYNTH-MRN-2"
+  }
+]

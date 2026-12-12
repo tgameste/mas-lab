@@ -98,7 +98,9 @@ export function FilePreview({
             whiteSpace: "nowrap",
           }}
         >
-          {prettyPath(selectedFile)}
+          {selectedFile.endsWith("/mce.html") || selectedFile === "mce.html"
+            ? "MCE metrics"
+            : prettyPath(selectedFile)}
         </Typography>
         {downloadHref && (
           // `data:` URIs are absolute, so the kit Link (react-router) renders a
@@ -126,7 +128,10 @@ export function FilePreview({
             height: "calc(100% - 30px)",
             border: "none",
             borderRadius: 4,
-            backgroundColor: "#fff",
+            backgroundColor:
+              selectedFile.endsWith("/mce.html") || selectedFile === "mce.html"
+                ? "#000"
+                : "#fff",
           }}
         />
       ) : isSvgFile ? (
