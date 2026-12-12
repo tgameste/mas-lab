@@ -1,0 +1,22 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: lab/v1
+kind: Dataset
+metadata:
+  name: healthbench-maternal
+  description: >
+    Pointer to the HealthBench maternal JSONL in the healthbench checkout.
+    The measurement reads that file directly. This manifest does not copy
+    the conversations.
+spec:
+  items:
+    - id: external-healthbench-maternal
+      inputs:
+        user: >
+          The maternal HealthBench JSONL lives outside this library, at
+          healthbench/data/benchmark/health_bench_maternal.jsonl. The risk
+          measurement reads that file. This row is a pointer, not a case.
+      expectations:
+        details:
+          scoring: engine-decision
+          healthbench_rubric_scored: false

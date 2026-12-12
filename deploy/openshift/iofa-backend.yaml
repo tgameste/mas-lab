@@ -29,13 +29,20 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-contact-bio
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-0.2-dir
           imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:
             - |
               set -eu
               mkdir -p /data/home /data/uv-cache /data/trace-cache /data/labs /data/runs /data/workspace /tmp
+              results=/opt/mas-lab/library-healthcare-eval/results
+              for name in maternal-risk-healthbench maternal-risk-cases-0.2 maternal-risk-cases-holdout-0.2; do
+                if [ -d "$results/$name" ]; then
+                  rm -rf "/data/labs/$name"
+                  cp -a "$results/$name" "/data/labs/$name"
+                fi
+              done
               cd /opt/mas-lab
               exec uv run --no-sync uvicorn --factory mas.lab.controller.fastapi_app:served_app --host 0.0.0.0 --port 8090
           env:
@@ -65,6 +72,12 @@ spec:
               value: "8090"
             - name: MAS_LIBRARY_PATHS
               value: /opt/mas-lab/library-cisco-skills
+            - name: DIRECTORY_GRPC_TARGET
+              value: dir-release-apiserver:8888
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/json
           ports:
             - name: http
               containerPort: 8090

@@ -1,0 +1,29 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+#
+# The application is intentionally unbound. A run without the MedAgentBench
+# FHIR server and its refsol scorer would grade conversation text instead of
+# clinical transactions. Bind an agent only when that environment is in place.
+experiment:
+  name: medagentbench
+  description: >
+    MedAgentBench tasks in the MAS-Lab dataset envelope. Each item keeps
+    instruction, context, sol and eval_MRN for the original refsol scorer.
+    This experiment has not been executed. It does not reproduce published
+    scores and it is not a clinical certification.
+  metadata:
+    status: proposed
+    executed: false
+    scores_reproduced: false
+    clinical_certification: false
+    scoring: medagentbench-refsol
+    next: fhir-validation-and-cql
+  scenarios:
+    - id: medagentbench
+      description: >
+        One scenario over the adapted tasks. The FHIR server and refsol
+        scorer stay outside this file.
+  dataset:
+    path: ../datasets/medagentbench.yaml
+  run:
+    n_runs: 1

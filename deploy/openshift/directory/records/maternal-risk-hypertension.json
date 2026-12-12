@@ -1,0 +1,24 @@
+{
+  "name": "maternal-risk-hypertension",
+  "version": "v0.2.0",
+  "schema_version": "1.1.0",
+  "description": "Hypertension risk agent, ruleset 0.2. A reading at or above 140 systolic or 90 diastolic is HIGH. One reading stays provisional until a repeat reading agrees. It may assess and cannot recommend or execute a classification change.",
+  "authors": [
+    "Cisco"
+  ],
+  "created_at": "2026-12-11T21:00:00Z",
+  "skills": [
+    {
+      "id": 140202,
+      "name": "science_specialized/healthcare_clinical/clinical_decision_support"
+    }
+  ],
+  "locators": [
+    {
+      "type": "container_image",
+      "urls": [
+        "https://containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-0.2"
+      ]
+    }
+  ]
+}

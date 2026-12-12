@@ -49,9 +49,15 @@ _GA_RE = re.compile(r"^\s*(\d{1,2})\s*w(?:eeks?)?(?:\s*(\d)\s*d(?:ays?)?)?\s*$",
 _GATED_STATES = frozenset({ClassificationState.HIGH, ClassificationState.REJECTED})
 
 
+_POSTPARTUM_RE = re.compile(r"post[\s-]?partum", re.I)
+
+
 def parse_gestational_weeks(value: str | None) -> float | None:
-    """Parse a gestational age like ``31w4d`` into fractional weeks (31.571…)."""
-    if not value:
+    """Parse a gestational age like ``31w4d`` into fractional weeks (31.571…).
+
+    A postpartum interval (``6 weeks postpartum``) is not a gestational age.
+    """
+    if not value or _POSTPARTUM_RE.search(value):
         return None
     m = _GA_RE.match(value)
     if not m:

@@ -1,0 +1,13 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: lab/v1
+kind: Dataset
+metadata:
+  name: medagentbench
+  description: >
+    Synthetic fixture for the MedAgentBench adapter, not the 300-task
+    benchmark and not a clinically validated case set. Replace the sidecar
+    by running the adapter on a local MedAgentBench task file. Loading this
+    file does not execute the FHIR environment or reproduce published scores.
+spec:
+  path: fixture.items.jsonl

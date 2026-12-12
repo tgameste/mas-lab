@@ -30,6 +30,7 @@ members = [
     "mas-lab-library-contact-bio",
     "mas-lab-library-eval",
     "mas-lab-library-gtm-demo",
+    "mas-lab-library-healthcare-eval",
     "mas-lab-library-ioa",
     "mas-lab-library-kg",
     "mas-lab-library-lab",
@@ -2964,6 +2965,7 @@ dependencies = [
     { name = "mas-lab-library-contact-bio" },
     { name = "mas-lab-library-eval" },
     { name = "mas-lab-library-gtm-demo" },
+    { name = "mas-lab-library-healthcare-eval" },
     { name = "mas-lab-library-ioa", extra = ["cli"] },
     { name = "mas-lab-library-kg" },
     { name = "mas-lab-library-lab" },
@@ -3000,6 +3002,7 @@ requires-dist = [
     { name = "mas-lab-library-contact-bio", editable = "library-contact-bio" },
     { name = "mas-lab-library-eval", editable = "library-eval" },
     { name = "mas-lab-library-gtm-demo", editable = "library-gtm-demo" },
+    { name = "mas-lab-library-healthcare-eval", editable = "library-healthcare-eval" },
     { name = "mas-lab-library-ioa", extras = ["cli"], editable = "library-ioa" },
     { name = "mas-lab-library-kg", editable = "library-kg" },
     { name = "mas-lab-library-lab", editable = "library-lab" },
@@ -3071,10 +3074,12 @@ source = { editable = "lab/components/controller" }
 dependencies = [
     { name = "click" },
     { name = "fastapi" },
+    { name = "grpcio" },
     { name = "mas-lab-component-bench" },
     { name = "mas-lab-component-core" },
     { name = "mas-lab-ctl" },
     { name = "mas-lab-runtime" },
+    { name = "protobuf" },
     { name = "pydantic" },
     { name = "python-multipart" },
     { name = "pyyaml" },
@@ -3093,11 +3098,13 @@ dev = [
 requires-dist = [
     { name = "click", specifier = ">=8.0" },
     { name = "fastapi", specifier = ">=0.110" },
+    { name = "grpcio", specifier = ">=1.85" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
     { name = "mas-lab-component-bench", editable = "lab/components/bench" },
     { name = "mas-lab-component-core", editable = "lab/components/core" },
     { name = "mas-lab-ctl", editable = "ctl" },
     { name = "mas-lab-runtime", editable = "runtime" },
+    { name = "protobuf", specifier = ">=5" },
     { name = "pydantic", specifier = ">=2.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.0" },
     { name = "pytest-asyncio", marker = "extra == 'dev'" },
@@ -3249,6 +3256,11 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "mas-lab-runtime", editable = "runtime" }]
+
+[[package]]
+name = "mas-lab-library-healthcare-eval"
+version = "0.1.0"
+source = { editable = "library-healthcare-eval" }
 
 [[package]]
 name = "mas-lab-library-ioa"

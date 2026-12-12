@@ -13,6 +13,7 @@ from mas.lab.controller.routes import (
     choices,
     datasets,
     design_patterns,
+    directory,
     eval_output,
     experiments,
     health,
@@ -25,6 +26,7 @@ from mas.lab.controller.routes import (
     run,
     runs,
     scopes,
+    settings,
     uploads,
     validate,
 )
@@ -45,6 +47,7 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(validate.router)
     app.include_router(run.router)
     app.include_router(datasets.router)
+    app.include_router(directory.router)
     app.include_router(benchmark.router)
     app.include_router(experiments.router)
     app.include_router(pipelines.router)
@@ -52,6 +55,7 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(apps.router)
     app.include_router(health.router)
     app.include_router(scopes.router)
+    app.include_router(settings.router)
     app.include_router(items.router)
     app.include_router(choices.router)
     app.include_router(design_patterns.router)

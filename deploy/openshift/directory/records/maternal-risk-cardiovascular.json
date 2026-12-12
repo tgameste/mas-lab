@@ -1,0 +1,24 @@
+{
+  "name": "maternal-risk-cardiovascular",
+  "version": "v0.2.0",
+  "schema_version": "1.1.0",
+  "description": "Cardiovascular risk agent, ruleset 0.2. A blood pressure at or above 160 systolic or 100 diastolic is HIGH. It may recommend a classification and cannot execute the change.",
+  "authors": [
+    "Cisco"
+  ],
+  "created_at": "2026-12-11T21:00:00Z",
+  "skills": [
+    {
+      "id": 140202,
+      "name": "science_specialized/healthcare_clinical/clinical_decision_support"
+    }
+  ],
+  "locators": [
+    {
+      "type": "container_image",
+      "urls": [
+        "https://containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-0.2"
+      ]
+    }
+  ]
+}

@@ -22,6 +22,7 @@ dependencies = [
     "mas-lab-library-telemetry",
     "mas-lab-library-kg",
     "mas-lab-library-maternal-health",
+    "mas-lab-library-healthcare-eval",
     "mas-lab-library-contact-bio",
     "mas-lab-library-assistant",
     "mas-lab-library-gtm-demo",
@@ -70,6 +71,7 @@ members = [
     "library-telemetry",
     "library-kg",
     "library-maternal-health",
+    "library-healthcare-eval",
     "library-contact-bio",
     "library-assistant",
     "library-gtm-demo",
@@ -97,6 +99,7 @@ mas-lab-library-ioa = { workspace = true }
 mas-lab-library-telemetry = { workspace = true }
 mas-lab-library-kg = { workspace = true }
 mas-lab-library-maternal-health = { workspace = true }
+mas-lab-library-healthcare-eval = { workspace = true }
 mas-lab-library-contact-bio = { workspace = true }
 mas-lab-library-assistant = { workspace = true }
 mas-lab-library-gtm-demo = { workspace = true }

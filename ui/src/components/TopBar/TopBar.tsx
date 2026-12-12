@@ -1,6 +1,8 @@
 //  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
 //  SPDX-License-Identifier: Apache-2.0
-import { Header, Typography, useTheme } from "@open-ui-kit/core";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import { Header, IconButton, ThemeMode, Typography, useTheme, useThemeMode } from "@open-ui-kit/core";
 import { useNavigate, useLocation } from "react-router";
 import { useCallback, useEffect, useMemo } from "react";
 
@@ -10,6 +12,24 @@ import { useKinds } from "@/api/items";
 import { restPathForScope } from "@/routes/kinds";
 import { ScopeSelect } from "@/components/ScopeSelect";
 import { AssistantHeaderControls } from "@/components/Assistant/AssistantHeaderControls";
+
+function ColorModeSwitch() {
+  const { mode, setMode } = useThemeMode();
+  const dark = mode !== ThemeMode.Light;
+  const next = dark ? ThemeMode.Light : ThemeMode.Dark;
+  return (
+    <IconButton
+      size="small"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => {
+        setMode(next);
+        window.localStorage.setItem("mas-lab-color-mode", next);
+      }}
+    >
+      {dark ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
+    </IconButton>
+  );
+}
 
 const TopBar = () => {
   const theme = useTheme();
@@ -90,7 +110,12 @@ const TopBar = () => {
           />
         ) : undefined
       }
-      userSection={<AssistantHeaderControls />}
+      userSection={
+        <>
+          <ColorModeSwitch />
+          <AssistantHeaderControls />
+        </>
+      }
       useDivider={false}
       position="static"
       sx={{

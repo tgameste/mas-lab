@@ -9,11 +9,14 @@
 """Pre-eclampsia risk agent (Appendix A.1).
 
 Authority: assess ✓ · recommend ✓ · change ✗ · notify ✗. Applicable 11-42 weeks.
-The reasoning is a placeholder BP/PlGF heuristic — the point of this milestone is
-that its output is admitted only through the contract.
+An elevated pressure is not enough to recommend. The agent also needs a low
+PlGF (under 100) or a uterine-artery PI of at least 1.6, the two optional
+inputs on its contract. Those cutoffs are this agent's rule, not a certification.
 """
 
 from __future__ import annotations
+
+import re
 
 from mas.library.maternal_health.engine.agents.base import (
     ClinicalFinding,
@@ -57,7 +60,15 @@ CAPABILITY = CapabilityContract(
     modelProvenanceRequired=True,
 )
 
-_MODEL = ModelProvenance(id="PE-RISK-004", version="3.1", calibration="2026-04")
+_MODEL = ModelProvenance(id="PE-RISK-004", version="3.2", calibration="2026-04")
+_NUMBER_RE = re.compile(r"(\d+(?:\.\d+)?)")
+
+
+def _first_number(raw: object) -> float | None:
+    if raw is None:
+        return None
+    match = _NUMBER_RE.search(str(raw))
+    return float(match.group(1)) if match else None
 
 
 class PreeclampsiaRiskAgent(ContractBoundRiskAgent):
@@ -73,23 +84,25 @@ class PreeclampsiaRiskAgent(ContractBoundRiskAgent):
         limitations: list[str] = []
 
         severe_bp = bool(bp and (bp[0] >= 140 or bp[1] >= 90))
+        plgf = _first_number(ctx.get("plgf"))
+        uta_pi = _first_number(ctx.get("utaPI"))
+        low_plgf = plgf is not None and plgf < 100
+        high_uta = uta_pi is not None and uta_pi >= 1.6
+        if plgf is None and uta_pi is None:
+            limitations.append("PlGF and uterine-artery PI unavailable")
+        supporting = low_plgf or high_uta
         if bp:
             evidence.append(
                 EvidenceItem(
                     resource=request.trigger.reference,
                     value=f"{bp[0]}/{bp[1]} mmHg",
                     role=EvidenceRole.RISK_INCREASING
-                    if severe_bp
+                    if severe_bp and supporting
                     else EvidenceRole.NEUTRAL,
                 )
             )
 
-        # PlGF is an optional risk-increasing biomarker when low.
-        plgf = ctx.get("plgf")
-        if plgf is None:
-            limitations.append("PlGF unavailable")
-
-        if severe_bp:
+        if severe_bp and supporting:
             return ClinicalFinding(
                 risk=RiskLevel.HIGH,
                 probability=0.87,
@@ -98,7 +111,15 @@ class PreeclampsiaRiskAgent(ContractBoundRiskAgent):
                 model=_MODEL,
                 propose_high=True,
                 limitations=limitations,
-                rationale="elevated blood pressure meets pre-eclampsia threshold",
+                rationale=(
+                    "elevated blood pressure plus a low PlGF or a high "
+                    "uterine-artery PI"
+                ),
+            )
+        if severe_bp:
+            limitations.append(
+                "elevated blood pressure without PlGF or uterine-artery PI; "
+                "pre-eclampsia is not proposed from pressure alone"
             )
         return ClinicalFinding(
             risk=RiskLevel.LOW,

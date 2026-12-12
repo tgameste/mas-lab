@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ui
-          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-ui
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-ui-directory
           imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:

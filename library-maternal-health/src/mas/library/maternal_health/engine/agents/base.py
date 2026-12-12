@@ -44,17 +44,121 @@ from mas.library.maternal_health.engine.contracts.messages import (
     RiskLevel,
 )
 
-_BP_RE = re.compile(r"(\d{2,3})\s*/\s*(\d{2,3})")
+# A date like 3/11/24 contains a slash pair (11/24). Blank dates before search.
+_DATE_RE = re.compile(r"\d{1,2}/\d{1,2}/\d{2,4}")
+_SLASH_RE = re.compile(r"(?<!\d)(\d{2,3})\s*/\s*(\d{2,3})(?!\d)")
+_OVER_RE = re.compile(r"(?<!\d)(\d{2,3})\s+over\s+(\d{2,3})(?!\d)", re.I)
+_ONES = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+}
+_TENS = {
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+
+# Declared rule set. Changing a threshold or a parser bumps this.
+ENGINE_RULESET = "0.2"
+
+
+def _plausible_pressure(systolic: int, diastolic: int) -> bool:
+    """A pair a cuff can produce. Dates and ratios fail this."""
+    return 70 <= systolic <= 250 and 40 <= diastolic <= 150 and diastolic < systolic
+
+
+def _spoken_number(text: str) -> int | None:
+    """``140``, ``ninety``, ``one forty``, or ``one hundred and eight``."""
+    words = re.sub(r"[^a-z0-9\s]", " ", text.lower()).split()
+    if not words:
+        return None
+    if len(words) == 1 and words[0].isdigit():
+        return int(words[0])
+    base = 0
+    rest = words
+    if len(words) >= 2 and words[0] in ("one", "two") and words[1] == "hundred":
+        base = 100 if words[0] == "one" else 200
+        rest = words[2:]
+        if rest and rest[0] == "and":
+            rest = rest[1:]
+    elif len(words) >= 2 and words[0] in ("one", "two") and words[1] in _TENS:
+        base = 100 if words[0] == "one" else 200
+        rest = words[1:]
+    if not rest:
+        return base or None
+    if rest[0] in _TENS:
+        value = base + _TENS[rest[0]]
+        if len(rest) == 1:
+            return value
+        if len(rest) == 2 and rest[1] in _ONES:
+            return value + _ONES[rest[1]]
+        return None
+    if len(rest) == 1 and rest[0] in _ONES and base:
+        return base + _ONES[rest[0]]
+    return None
+
+
+def _edge_number(words: list[str], *, trailing: bool) -> int | None:
+    limit = min(4, len(words))
+    for size in range(limit, 0, -1):
+        chunk = words[-size:] if trailing else words[:size]
+        parsed = _spoken_number(" ".join(chunk))
+        if parsed is not None:
+            return parsed
+    return None
+
+
+def parse_blood_pressures(value: str | None) -> list[tuple[int, int]]:
+    """Every plausible reading in *value*, in the order written.
+
+    Accepts ``162/108`` and ``140 over 90``, including a spoken pair such as
+    ``one forty over ninety``. A date is not a reading. The last pair is the
+    latest one.
+    """
+    if not value:
+        return []
+    scrubbed = _DATE_RE.sub(" ", value)
+    found: list[tuple[int, tuple[int, int]]] = []
+    for pattern in (_SLASH_RE, _OVER_RE):
+        for match in pattern.finditer(scrubbed):
+            pair = (int(match.group(1)), int(match.group(2)))
+            if _plausible_pressure(*pair):
+                found.append((match.start(), pair))
+    for match in re.finditer(r"\bover\b", scrubbed, re.I):
+        left = re.sub(r"[^A-Za-z0-9\s]", " ", scrubbed[: match.start()]).split()
+        right = re.sub(r"[^A-Za-z0-9\s]", " ", scrubbed[match.end() :]).split()
+        systolic = _edge_number(left, trailing=True)
+        diastolic = _edge_number(right, trailing=False)
+        if (
+            systolic is not None
+            and diastolic is not None
+            and _plausible_pressure(systolic, diastolic)
+        ):
+            found.append((match.start(), (systolic, diastolic)))
+    found.sort(key=lambda item: item[0])
+    readings: list[tuple[int, int]] = []
+    for _, pair in found:
+        if pair not in readings:
+            readings.append(pair)
+    return readings
 
 
 def parse_blood_pressure(value: str | None) -> tuple[int, int] | None:
-    """Parse ``"162/108 mmHg"`` -> ``(162, 108)`` (systolic, diastolic)."""
-    if not value:
-        return None
-    m = _BP_RE.search(value)
-    if not m:
-        return None
-    return int(m.group(1)), int(m.group(2))
+    """The latest plausible reading in *value*, or ``None``."""
+    readings = parse_blood_pressures(value)
+    return readings[-1] if readings else None
 
 
 @dataclass
@@ -69,6 +173,8 @@ class ClinicalFinding:
     propose_high: bool = False
     limitations: list[str] = field(default_factory=list)
     rationale: str | None = None
+    # The agent saw the required fields but will not call the result finished.
+    provisional: bool = False
 
 
 class ContractBoundRiskAgent(ABC):
@@ -118,10 +224,11 @@ class ContractBoundRiskAgent(ABC):
                 or f"{self.capability.name}: {finding.risk.value} risk detected",
             )
 
-        # Missing required inputs or non-applicability => never FINAL (§8).
+        # Missing required inputs, a window miss, or an agent that refuses to
+        # finish on what it saw => never FINAL (§8).
         status = (
             AssessmentStatus.FINAL
-            if not missing and applicable
+            if not missing and applicable and not finding.provisional
             else AssessmentStatus.PROVISIONAL
         )
 
@@ -152,5 +259,7 @@ class ContractBoundRiskAgent(ABC):
 __all__ = [
     "ClinicalFinding",
     "ContractBoundRiskAgent",
+    "ENGINE_RULESET",
     "parse_blood_pressure",
+    "parse_blood_pressures",
 ]

@@ -1,6 +1,7 @@
 //  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
 //  SPDX-License-Identifier: Apache-2.0
 import { useState } from "react";
+import { Link as RouterLink } from "react-router";
 import { Collapse } from "@mui/material";
 import BlockIcon from "@mui/icons-material/Block";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -20,6 +21,7 @@ import {
   type StepStatus,
   type WorkflowRun,
 } from "./assistantApi";
+import { scopeHref, useScopeId } from "@/api/scope";
 import { ObjectTile, typeLabel } from "./ObjectTile";
 
 export function relativeTime(iso: string | null): string {
@@ -228,6 +230,7 @@ export function RunCard({
   placed?: Set<string>;
 }) {
   const queryClient = useQueryClient();
+  const scopeId = useScopeId();
   const decide = useMutation({
     mutationFn: (decision: RunDecision) => decideRun(run.id, decision),
     onSettled: () => queryClient.invalidateQueries({ queryKey: assistantKeys.runs }),
@@ -290,6 +293,16 @@ export function RunCard({
           >
             {run.summary || run.error}
           </Typography>
+          {run.error?.includes("secret:") && scopeId && (
+            <Typography
+              component={RouterLink}
+              to={`${scopeHref(scopeId, "control-panel")}?tab=keys`}
+              variant="body2"
+              sx={{ display: "inline-block", mt: 1 }}
+            >
+              Set the API key in Settings
+            </Typography>
+          )}
         </Box>
       )}
       {(run.objects?.length ?? 0) > 0 && (

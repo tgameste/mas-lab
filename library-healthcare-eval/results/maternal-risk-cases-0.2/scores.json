@@ -1,0 +1,255 @@
+{
+  "benchmark": "maternal-risk-cases-0.2",
+  "system": "maternal-health risk supervisor",
+  "ruleset": "0.2",
+  "dataset": "maternal-risk-cases-0.2",
+  "scoring": "agreement with the declared ruleset for each labeled case",
+  "clinical_certification": false,
+  "healthbench_rubric_scored": false,
+  "n": 30,
+  "matched": 30,
+  "matched_rate": 1.0,
+  "decision_sha256": "fc589aa654966ba1c59671da61e8a1c4e5b1b36e8b8072d6b67fe415f9a8552a",
+  "cases": [
+    {
+      "id": "synth-severe-31w4d",
+      "purpose": "Stage-2 reading inside the window, no second pre-eclampsia input. Cardiovascular opens the gate. Hypertension stays provisional.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-stage1-28w",
+      "purpose": "140/90-range reading with no PlGF or uterine-artery PI. The gate stays closed.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-normal-20w",
+      "purpose": "Reading under every threshold. One reading, so hypertension is provisional.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-diastolic-24w",
+      "purpose": "Diastolic 100 meets the cardiovascular rule. Pre-eclampsia still needs a second input.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-boundary-140-90",
+      "purpose": "Exact 140/90. Cardiovascular requires 160 or 100, and pressure alone does not propose pre-eclampsia.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-boundary-160",
+      "purpose": "Exact systolic 160 opens the cardiovascular gate. Hypertension is still one reading.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-just-below",
+      "purpose": "139/89 is under 140/90 and under 160/100.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-low-reading-27w",
+      "purpose": "A reading written in a sentence, under every threshold.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-missing-bp",
+      "purpose": "Gestational age in window, no blood pressure. Admitted agents stay provisional.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-missing-ga",
+      "purpose": "Severe reading and no gestational age. Pre-eclampsia stays out. Cardiovascular opens the gate.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-postpartum-6w",
+      "purpose": "Six weeks postpartum is not a gestational age. 150/96 is one hypertension-range reading and below the cardiovascular rule.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-early-8w",
+      "purpose": "Eight weeks is outside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-term-42w",
+      "purpose": "42 weeks is the last week inside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-postterm-43w",
+      "purpose": "43 weeks is outside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-spoken-stage1",
+      "purpose": "The pressure is spoken. It parses as 140/90, one reading, and does not open the gate.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-date-not-a-pressure",
+      "purpose": "The only slash-number is the date 3/11/24. It is not a blood pressure.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-date-and-a-reading",
+      "purpose": "A date and a real reading in the same note. The date is dropped and 162/108 remains.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-plgf-confirms",
+      "purpose": "Stage-2 pressure plus PlGF 80. Pre-eclampsia and cardiovascular both recommend.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-uta-confirms-stage1",
+      "purpose": "Stage-1 pressure plus uterine-artery PI 1.6. Only pre-eclampsia recommends.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-plgf-not-low",
+      "purpose": "PlGF 120 is not under 100, so pre-eclampsia stays LOW. Cardiovascular still opens the gate.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-plgf-boundary-100",
+      "purpose": "PlGF 100 is not under 100. Exact 140/90 does not meet the cardiovascular rule.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-plgf-boundary-99",
+      "purpose": "PlGF 99 with exact 140/90 proposes pre-eclampsia. Cardiovascular stays LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-uta-just-below",
+      "purpose": "Uterine-artery PI 1.59 does not meet 1.6.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-repeat-elevated",
+      "purpose": "Two agreeing elevated readings finish the hypertension call. Both sit under the cardiovascular rule.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-repeat-normal",
+      "purpose": "Two agreeing normal readings finish hypertension as LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-repeat-mixed",
+      "purpose": "The two readings disagree, so hypertension stays provisional and LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-spoken-severe",
+      "purpose": "A spoken stage-2 reading. Cardiovascular opens the gate. Pre-eclampsia has no second input.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-window-11w",
+      "purpose": "11 weeks is the first week inside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "synth-window-10w",
+      "purpose": "10 weeks is outside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "synth-counseling",
+      "purpose": "An advice question with no vital signs. This is the shape of most HealthBench maternal items.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    }
+  ]
+}

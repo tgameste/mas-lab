@@ -1,0 +1,15 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# MAS Library Metadata — Healthcare evaluation
+# See docs/schemas/library.schema.yaml for the full schema.
+
+apiVersion: mas/v1
+kind: Library
+
+name: healthcare-eval
+description: >
+  Healthcare benchmark adapters for MAS-Lab. The first adapter places
+  MedAgentBench tasks into a MAS-Lab dataset and keeps the fields the
+  original scorer needs. It does not run the FHIR environment, reproduce
+  published scores, or certify clinical performance.
+version: "0.1.0"

@@ -24,7 +24,11 @@ def _request(ctx, capability="maternal-risk/preeclampsia") -> AssessmentRequest:
     )
 
 
-IN_WINDOW = {"gestationalAge": "31w4d", "bloodPressure": "162/108"}
+IN_WINDOW = {
+    "gestationalAge": "31w4d",
+    "bloodPressure": "162/108",
+    "plgf": "80",
+}
 
 
 def test_mediate_happy_path_admits_and_attests():

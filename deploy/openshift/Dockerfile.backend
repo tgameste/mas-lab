@@ -33,6 +33,7 @@ COPY library-ioa/pyproject.toml library-ioa/
 COPY library-telemetry/pyproject.toml library-telemetry/
 COPY library-kg/pyproject.toml library-kg/
 COPY library-maternal-health/pyproject.toml library-maternal-health/
+COPY library-healthcare-eval/pyproject.toml library-healthcare-eval/
 COPY library-contact-bio/pyproject.toml library-contact-bio/
 COPY library-assistant/pyproject.toml library-assistant/
 COPY library-gtm-demo/pyproject.toml library-gtm-demo/
@@ -51,6 +52,7 @@ COPY library-ioa/ library-ioa/
 COPY library-telemetry/ library-telemetry/
 COPY library-kg/ library-kg/
 COPY library-maternal-health/ library-maternal-health/
+COPY library-healthcare-eval/ library-healthcare-eval/
 COPY library-contact-bio/ library-contact-bio/
 COPY library-assistant/ library-assistant/
 COPY library-gtm-demo/ library-gtm-demo/

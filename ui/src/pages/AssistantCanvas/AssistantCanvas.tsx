@@ -2,8 +2,6 @@
 //  SPDX-License-Identifier: Apache-2.0
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Background,
-  BackgroundVariant,
   ReactFlow,
   ReactFlowProvider,
   useNodesState,
@@ -34,6 +32,9 @@ import {
   Typography,
 } from "@open-ui-kit/core";
 
+import ellipseLeft from "./glow/ellipse-left.svg";
+import ellipseRight from "./glow/ellipse-right.svg";
+import dotGrid from "./glow/dot-grid.png";
 import { ChatThread, ObjectTile, PromptBox, TILE_WIDTH, useAssistant } from "@/components/Assistant";
 import { ActionsTab } from "@/components/Assistant/ActionsTab";
 import {
@@ -60,6 +61,61 @@ type ObjectNode = Node<
 >;
 
 const glass = { bgcolor: "#131a23cc", backdropFilter: "blur(20px)", boxShadow: "0 3px 8px #0000007a" } as const;
+
+function GlowBand({ src, offset }: { src: string; offset: string }) {
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        position: "absolute",
+        bottom: "-515px",
+        left: offset,
+        width: 1697,
+        height: 593,
+        transform: "translateX(-50%)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        pointerEvents: "none",
+      }}
+    >
+      <Box sx={{ width: 593, height: 1697, transform: "rotate(-90deg)", position: "relative", flex: "none" }}>
+        <Box sx={{ position: "absolute", inset: "-11.79% -33.73%" }}>
+          <Box component="img" alt="" src={src} sx={{ display: "block", width: "100%", height: "100%", maxWidth: "none" }} />
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+function CanvasGlow() {
+  return (
+    <Box aria-hidden sx={{ position: "absolute", inset: 0, overflow: "hidden", bgcolor: "#000", pointerEvents: "none" }}>
+      <GlowBand src={ellipseLeft} offset="calc(50% - 98.5px)" />
+      <GlowBand src={ellipseRight} offset="calc(50% + 161.5px)" />
+      <Box
+        sx={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.25,
+          backgroundImage: `url(${dotGrid})`,
+          backgroundSize: "104px 104px",
+          backgroundPosition: "top left",
+        }}
+      />
+      <Box
+        sx={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: 114,
+          background: "linear-gradient(to bottom, #000000e6 0%, #00000000 56.5%)",
+        }}
+      />
+    </Box>
+  );
+}
 const INSET = 16;
 const NAV_HEIGHT = 50;
 const WINDOW_WIDTH = 432;
@@ -317,8 +373,20 @@ function Canvas({
   };
 
   return (
-    <Box sx={{ position: "absolute", inset: 0 }} onDragOver={onDragOver} onDrop={onDrop} onDragLeave={() => setHover(null)}>
+    <Box
+      sx={{
+        position: "absolute",
+        inset: 0,
+        bgcolor: "#000",
+        "& .react-flow": { background: "transparent" },
+      }}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onDragLeave={() => setHover(null)}
+    >
+      <CanvasGlow />
       <ReactFlow
+        style={{ background: "transparent" }}
         nodes={nodes}
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
@@ -332,9 +400,7 @@ function Canvas({
         proOptions={{ hideAttribution: true }}
         nodesConnectable={false}
         colorMode="dark"
-      >
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
-      </ReactFlow>
+      />
       <ZoomControls />
 
       {pending && (

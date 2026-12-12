@@ -128,3 +128,4 @@ def test_parse_gestational_weeks():
     assert inv.parse_gestational_weeks("31w4d") == 31 + 4 / 7.0
     assert inv.parse_gestational_weeks("40w") == 40.0
     assert inv.parse_gestational_weeks("garbage") is None
+    assert inv.parse_gestational_weeks("6 weeks postpartum") is None

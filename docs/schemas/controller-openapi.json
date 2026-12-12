@@ -1436,6 +1436,66 @@
         }
       }
     },
+    "/api/directory/records": {
+      "get": {
+        "tags": [
+          "Directory"
+        ],
+        "summary": "List Directory Records",
+        "description": "Records published in the AGNTCY Directory.",
+        "operationId": "list_directory_records_api_directory_records_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/directory/enabled": {
+      "put": {
+        "tags": [
+          "Directory"
+        ],
+        "summary": "Set Directory Enabled",
+        "description": "Remember whether a directory record is enabled for the studio.",
+        "operationId": "set_directory_enabled_api_directory_enabled_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectoryEnabledRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/libraries/{library_name}/benchmark/run": {
       "post": {
         "tags": [
@@ -3191,6 +3251,62 @@
         }
       }
     },
+    "/api/settings/api-keys": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "List Api Keys",
+        "operationId": "list_api_keys_api_settings_api_keys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Put Api Key",
+        "operationId": "put_api_key_api_settings_api_keys_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/kinds": {
       "get": {
         "tags": [
@@ -4507,6 +4623,99 @@
         }
       }
     },
+    "/api/assistant/canvas": {
+      "get": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Get Canvas",
+        "description": "The objects and runs a conversation placed on its canvas.",
+        "operationId": "get_canvas_api_assistant_canvas_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Save Canvas",
+        "operationId": "save_canvas_api_assistant_canvas_put",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CanvasRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/assistant/notifications": {
       "get": {
         "tags": [
@@ -4568,6 +4777,28 @@
   },
   "components": {
     "schemas": {
+      "ApiKeyWrite": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "ApiKeyWrite"
+      },
       "AssistantContext": {
         "properties": {
           "library": {
@@ -4810,6 +5041,126 @@
         ],
         "title": "Body_upload_api_uploads_post"
       },
+      "CanvasItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "object",
+              "run"
+            ],
+            "title": "Kind"
+          },
+          "object": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CanvasObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run_id": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Run Id",
+            "default": ""
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "x",
+          "y"
+        ],
+        "title": "CanvasItem"
+      },
+      "CanvasObject": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Key"
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,40}$",
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "subtitle": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Subtitle",
+            "default": ""
+          },
+          "fields": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Fields"
+          },
+          "source": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "type",
+          "id",
+          "title"
+        ],
+        "title": "CanvasObject",
+        "description": "An object as the UI holds it: what a tool result became (``assistant.objects``)."
+      },
+      "CanvasRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CanvasItem"
+            },
+            "type": "array",
+            "maxItems": 300,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "CanvasRequest"
+      },
       "ChatRequest": {
         "properties": {
           "message": {
@@ -5004,6 +5355,48 @@
           "name"
         ],
         "title": "CreateScopeRequest"
+      },
+      "DirectoryEnabledRequest": {
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Identifier"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identifier",
+          "enabled"
+        ],
+        "title": "DirectoryEnabledRequest"
+      },
+      "Drop": {
+        "properties": {
+          "subject": {
+            "$ref": "#/components/schemas/CanvasObject"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CanvasObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject"
+        ],
+        "title": "Drop"
       },
       "EvalOutputRequest": {
         "properties": {
@@ -5737,6 +6130,17 @@
             "maxLength": 200,
             "title": "Session Id",
             "default": ""
+          },
+          "drop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Drop"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The objects dropped on each other to start a drop workflow"
           }
         },
         "type": "object",
