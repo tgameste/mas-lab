@@ -33,11 +33,9 @@ def test_severe_event_opens_provider_gate_and_supervisor_cannot_change():
     assert result.provider_decision_required
     assert result.proposed_transition.to_state is ClassificationState.PROPOSED_HIGH
 
-    # PE and CV recommend; hypertension has no recommend authority.
-    assert set(result.contributing) == {
-        "maternal-risk/preeclampsia",
-        "maternal-risk/cardiovascular",
-    }
+    # Cardiovascular recommends on the stage-2 reading. Pre-eclampsia does
+    # not recommend from pressure alone. Hypertension has no authority.
+    assert result.contributing == ["maternal-risk/cardiovascular"]
 
     # Trust boundary: the supervisor itself is forbidden to execute the change.
     assert not result.supervisor_change_decision.permitted
