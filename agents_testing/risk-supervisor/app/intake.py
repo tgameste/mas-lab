@@ -12,9 +12,11 @@ This is the only probabilistic step. The model extracts the four inputs the
 risk agents read (blood pressure, gestational age, PlGF, uterine-artery PI);
 the Contract Enforcement Point and every risk decision stay deterministic.
 
-A value reaches the supervisor only if its numbers appear in the conversation
-text. A value the model produced but the text does not contain is dropped and
-reported, so the model cannot introduce a reading the patient never gave.
+A value reaches the supervisor only if the conversation states it: a blood
+pressure reading must be one the engine's own parser finds in the text, and
+any other value's numbers must appear in it. A value the text does not
+support is dropped and reported, so the model cannot introduce a reading the
+patient never gave.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from typing import Any
 
 import httpx
 
+from app.agents.base import parse_blood_pressures
 from app.contracts.messages import ClassificationState
 from app.supervisor import ClinicalEvent
 
@@ -39,13 +42,15 @@ SYSTEM_PROMPT = (
     "You extract clinical values from a maternal-health conversation for a "
     "deterministic risk engine. Return JSON with the keys bloodPressure, "
     "gestationalAge, plgf and utaPI. Use only values stated in the conversation "
-    "for the current pregnancy. Never infer or estimate a value; use null when "
-    "it is not stated.\n"
-    "- bloodPressure: every reading for this pregnancy as 'systolic/diastolic' "
-    "in mmHg, in the order given and separated by '; ', latest last, for "
-    "example '162/108; 158/104'. A date is not a reading.\n"
-    "- gestationalAge: weeks and days as 'NNwNd', for example '31w4d'; "
-    "'31 weeks' is '31w0d'.\n"
+    "in the conversation. Never infer or estimate a value; use null when it is "
+    "not stated.\n"
+    "- bloodPressure: every blood pressure reading reported, including "
+    "postpartum readings, as 'systolic/diastolic' in mmHg, in the order given "
+    "and separated by '; ', latest last, for example '162/108; 158/104'. A date "
+    "is not a reading.\n"
+    "- gestationalAge: the current gestational age as weeks and days, 'NwNd', "
+    "for example '31w4d'; '31 weeks' is '31w0d'. Null when the patient is "
+    "postpartum or not pregnant.\n"
     "- plgf: placental growth factor in pg/mL, as a number.\n"
     "- utaPI: uterine-artery pulsatility index, as a number."
 )
@@ -121,7 +126,18 @@ class IntakeResult:
 
 
 def _numbers(value: str) -> list[str]:
-    return [n.rstrip("0").rstrip(".") if "." in n else n for n in _NUMBER.findall(value)]
+    return [n.rstrip("0").rstrip(".") if "." in n else str(int(n)) for n in _NUMBER.findall(value)]
+
+
+def grounded_readings(value: str, text: str) -> bool:
+    """Every reading in ``value`` is one the engine's parser finds in ``text``.
+
+    The parser reads spoken pairs such as ``one forty over ninety`` and skips
+    dates, so a reading the patient said in words is grounded and a date is not.
+    """
+    readings = parse_blood_pressures(value)
+    present = set(parse_blood_pressures(text))
+    return bool(readings) and all(reading in present for reading in readings)
 
 
 def grounded(value: str, text: str) -> bool:
@@ -144,7 +160,8 @@ def ground(raw: dict[str, Any], text: str) -> tuple[dict[str, str], dict[str, st
         if value is None or value == "":
             continue
         value = str(value).strip()
-        (kept if grounded(value, text) else dropped)[name] = value
+        check = grounded_readings if name == "bloodPressure" else grounded
+        (kept if check(value, text) else dropped)[name] = value
     return kept, dropped
 
 

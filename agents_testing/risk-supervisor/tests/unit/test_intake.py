@@ -124,6 +124,24 @@ def test_whole_weeks_ground_on_the_week_number():
     assert result.extracted == {"gestationalAge": "28w0d"}
 
 
+def test_spoken_readings_are_grounded_by_the_engine_parser():
+    text = "I am 30 weeks pregnant and my blood pressure was one forty over ninety."
+    result, _ = _extract(text, {
+        "bloodPressure": "140/90", "gestationalAge": "30w0d", "plgf": None, "utaPI": None,
+    })
+    assert result.extracted == {"bloodPressure": "140/90", "gestationalAge": "30w0d"}
+
+
+def test_a_date_or_an_invented_reading_is_not_grounded():
+    assert not intake.grounded_readings("12/10", "Seen on 12/10 for a checkup.")
+    assert not intake.grounded_readings("150/96; 120/80", "Blood pressure 150/96.")
+    assert intake.grounded_readings("150/96;158/104", "BP 150/96, repeat 158/104.")
+
+
+def test_zero_padded_numbers_still_ground():
+    assert intake.grounded("08w0d", "I am 8 weeks pregnant.")
+
+
 def test_decimal_formatting_does_not_defeat_grounding():
     assert intake.grounded("1.6", "uterine artery PI 1.60 bilaterally")
     assert intake.grounded("85.0", "PlGF 85 pg/mL")
