@@ -10,10 +10,14 @@ RUN pip install --no-cache-dir uv==0.8.13 \
 
 WORKDIR /code
 
+ENV UV_LINK_MODE=copy
+
 COPY ./pyproject.toml ./README.md ./uv.lock* ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --no-install-project
+
 COPY ./app ./app
 
-RUN uv sync \
+RUN --mount=type=cache,target=/root/.cache/uv uv sync \
     && chown -R appuser:appuser /code
 
 USER appuser
