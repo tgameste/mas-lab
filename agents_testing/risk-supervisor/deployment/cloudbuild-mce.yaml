@@ -1,0 +1,16 @@
+# The MCE Dockerfile uses `RUN --mount=type=cache,...`, which requires BuildKit.
+# Cloud Build's default `docker build` does not enable it, so drive docker
+# directly with DOCKER_BUILDKIT=1.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    env: ["DOCKER_BUILDKIT=1"]
+    args:
+      - build
+      - -t
+      - us-central1-docker.pkg.dev/mktg-vdc-poc-r83n/agntcy-telemetry/mce:src-1.2.9
+      - .
+images:
+  - us-central1-docker.pkg.dev/mktg-vdc-poc-r83n/agntcy-telemetry/mce:src-1.2.9
+options:
+  machineType: E2_HIGHCPU_8
+timeout: 2400s

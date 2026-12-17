@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+uv.lock
+
+# AGNTCY observability backend: external repo clone + MCE env (LLM key goes here)
+observability/telemetry-hub/
+observability/mce.env
+# Splunk Observability Cloud realm + ingest token
+observability/splunk.env

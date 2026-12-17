@@ -1,0 +1,58 @@
+# Copyright AGNTCY Contributors (https://github.com/agntcy)
+# SPDX-License-Identifier: Apache-2.0
+# Source: https://github.com/agntcy/observe/blob/main/deploy/otel-collector-config.yaml
+#
+# Risk Supervisor collector. Traces land in ClickHouse (for the Metrics
+# Computation Engine to read) and in Splunk APM; metrics land in ClickHouse and
+# in Splunk Observability Cloud via the signalfx exporter.
+---
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: "0.0.0.0:4317"
+      http:
+        endpoint: "0.0.0.0:4318"
+        max_request_body_size: 10485760 # 10 MB (parity with telemetry-hub/MCE)
+
+processors:
+  batch: {}
+
+exporters:
+  clickhouse:
+    endpoint: "tcp://clickhouse-server-rs:9000"
+    database: "default"
+    username: "admin"
+    password: "admin"
+
+  # Splunk Observability Cloud (APM). Realm and ingest token are injected from
+  # observability/splunk.env (gitignored) via the collector's env_file, so no
+  # secret lives in this tracked config.
+  otlp_http/splunk:
+    traces_endpoint: "https://ingest.${env:SPLUNK_REALM}.observability.splunkcloud.com/v2/trace/otlp"
+    headers:
+      X-SF-Token: "${env:SPLUNK_ACCESS_TOKEN}"
+
+  # Splunk Observability Cloud (Metrics). The signalfx exporter ships OTLP
+  # metrics as SignalFx datapoints; send_otlp_histograms keeps histograms native
+  # so .count()/.sum()/.percentile() work in charts. This is the path that
+  # carries both risk_supervisor.* governance metrics and the MCE results
+  # republished by publish_mce_to_splunk.py.
+  signalfx:
+    access_token: "${env:SPLUNK_ACCESS_TOKEN}"
+    realm: "${env:SPLUNK_REALM}"
+    send_otlp_histograms: true
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [clickhouse, signalfx]
+
+    traces:
+      receivers: [otlp]
+      exporters: [clickhouse, otlp_http/splunk]
+
+    logs:
+      receivers: [otlp]
+      exporters: [clickhouse]

@@ -1,0 +1,158 @@
+# AGNTCY telemetry-hub: api-layer + Metrics Computation Engine (MCE).
+#
+# Neither exists in this cluster today — lungo-gcp-cluster-apiserver is the
+# AGNTCY *Directory* server (ghcr.io/agntcy/dir-apiserver), not the telemetry
+# api-layer. Both are published images, so nothing is built here.
+#
+# They read the SHARED cluster ClickHouse. MCE selects the risk-supervisor's own
+# sessions by their "risk-supervisor_" session-id prefix, so co-tenanting with
+# the lungo demo's spans is safe.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-supervisor-obs-api
+  namespace: default
+  labels:
+    app.kubernetes.io/name: risk-supervisor-obs-api
+    app.kubernetes.io/part-of: risk-supervisor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: risk-supervisor-obs-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: risk-supervisor-obs-api
+        app.kubernetes.io/part-of: risk-supervisor
+    spec:
+      containers:
+        - name: obs-api
+          image: us-central1-docker.pkg.dev/mktg-vdc-poc-r83n/agntcy-telemetry/obs-api:src-1.2.9
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: PORT, value: "8080" }
+            - { name: SERVER_PORT, value: "8080" }
+            - { name: ALLOW_ORIGINS, value: "*" }
+            - { name: CLICKHOUSE_URL, value: "lungo-gcp-cluster-clickhouse" }
+            # api-layer connects over the ClickHouse NATIVE protocol; its own
+            # default is 9000 (main.go), not the HTTP 8123 the chart suggests.
+            - { name: CLICKHOUSE_PORT, value: "9000" }
+            - { name: CLICKHOUSE_USER, value: "admin" }
+            - { name: CLICKHOUSE_DB, value: "default" }
+            - name: CLICKHOUSE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: lungo-gcp-cluster-clickhouse
+                  key: admin-password
+          readinessProbe:
+            httpGet: { path: /keepAlive, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /keepAlive, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-supervisor-obs-api
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: risk-supervisor
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: risk-supervisor-obs-api
+  ports:
+    - { name: http, port: 8080, targetPort: 8080 }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: risk-supervisor-mce
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: risk-supervisor
+data:
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  RELOAD: "false"
+  API_BASE_URL: "http://risk-supervisor-obs-api:8080"
+  LOG_LEVEL: "INFO"
+  # MCE defaults to 2 uvicorn workers (server.py). On this Autopilot cluster the
+  # second worker dies during startup while the heavy judge-adapter imports
+  # (deepeval / ragas / opik) load, leaving the port unbound. One worker is
+  # ample here: the publisher calls /compute_metrics as a single batch job.
+  WORKERS: "1"
+  # The risk-supervisor is fully deterministic (no LLM calls), so only MCE's
+  # deterministic native metrics are computed for it and no judge is ever
+  # invoked. These are placeholders to satisfy MCE's config, NOT live
+  # credentials — see observability/README.md for why the LLM-as-a-judge
+  # metrics are intentionally not published for this agent.
+  LLM_BASE_MODEL_URL: "https://api.openai.com/v1"
+  LLM_MODEL_NAME: "gpt-4o-mini"
+  LLM_API_KEY: "not-used-for-deterministic-metrics"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-supervisor-mce
+  namespace: default
+  labels:
+    app.kubernetes.io/name: risk-supervisor-mce
+    app.kubernetes.io/part-of: risk-supervisor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: risk-supervisor-mce
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: risk-supervisor-mce
+        app.kubernetes.io/part-of: risk-supervisor
+    spec:
+      containers:
+        - name: mce
+          image: us-central1-docker.pkg.dev/mktg-vdc-poc-r83n/agntcy-telemetry/mce:src-1.2.9
+          ports:
+            - { name: http, containerPort: 8000 }
+          envFrom:
+            - configMapRef:
+                name: risk-supervisor-mce
+          startupProbe:
+            httpGet: { path: /docs, port: http }
+            periodSeconds: 10
+            failureThreshold: 30   # up to 5 min to come up
+          readinessProbe:
+            httpGet: { path: /docs, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /docs, port: http }
+            periodSeconds: 20
+          resources:
+            # Those adapter imports are CPU- and memory-hungry at startup;
+            # Autopilot pins requests as the real guarantee, so 100m starves them.
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-supervisor-mce
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: risk-supervisor
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: risk-supervisor-mce
+  ports:
+    - { name: http, port: 8000, targetPort: 8000 }

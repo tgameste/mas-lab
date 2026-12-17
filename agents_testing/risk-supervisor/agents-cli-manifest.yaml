@@ -1,0 +1,13 @@
+name: risk-supervisor
+acli_version: 1.5.0
+agent_directory: app
+region: us-central1
+base_template: adk
+generated_at: "2026-09-08T13:50:00.000000+00:00"
+language: python
+create_params:
+  deployment_target: agent_runtime
+  session_type: in_memory
+  cicd_runner: skip
+  is_a2a: true
+  agent_guidance_filename: README.md

@@ -1,0 +1,104 @@
+# Copyright AGNTCY Contributors (https://github.com/agntcy)
+# SPDX-License-Identifier: Apache-2.0
+# Source: https://github.com/agntcy/observe/blob/main/deploy/docker-compose.yaml
+#
+# LOCAL DEVELOPMENT ONLY. The clickhouse credentials below (admin/admin) are
+# AGNTCY's default local-dev values and match otel-collector-config.yaml. Do NOT
+# reuse these anywhere deployed/production; ports are bound to localhost only.
+#
+# Host ports and container names are deliberately distinct from the
+# email-quality-critic stack (agents/email-quality-critic/observability) so both
+# can run side by side. Point the agent at http://localhost:25318.
+---
+networks:
+  risk-supervisor-o11y:
+    driver: bridge
+
+services:
+  clickhouse-server-rs:
+    image: clickhouse/clickhouse-server
+    container_name: clickhouse-server-rs
+    ports:
+      - "127.0.0.1:19001:9000"
+      - "127.0.0.1:18124:8123"
+    environment:
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: admin
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    networks:
+      - risk-supervisor-o11y
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  otel-collector-rs:
+    image: otel/opentelemetry-collector-contrib:latest
+    container_name: otel-collector-rs
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:25317:4317"
+      - "127.0.0.1:25318:4318"
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    command: ["--config", "/etc/otel-collector-config.yaml"]
+    # Splunk Observability Cloud realm + ingest token (gitignored).
+    env_file:
+      - ./splunk.env
+    networks:
+      - risk-supervisor-o11y
+    depends_on:
+      clickhouse-server-rs:
+        condition: service_healthy
+
+  # --- AGNTCY telemetry-hub: API Layer + Metrics Computation Engine (MCE) ---
+  # Built from the (gitignored) telemetry-hub clone — see README.md for the
+  # clone step — and wired to the ClickHouse above.
+  api-layer-rs:
+    build:
+      context: ./telemetry-hub/api-layer
+      dockerfile: Dockerfile
+    container_name: mce-api-layer-rs
+    ports:
+      - "127.0.0.1:18081:8080"
+    environment:
+      - CLICKHOUSE_URL=clickhouse-server-rs
+      - CLICKHOUSE_PORT=9000
+      - CLICKHOUSE_USER=admin
+      - CLICKHOUSE_PASS=admin
+      - CLICKHOUSE_DB=default
+      - SERVER_PORT=8080
+      - PORT=8080
+    depends_on:
+      clickhouse-server-rs:
+        condition: service_healthy
+      otel-collector-rs:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/keepAlive"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - risk-supervisor-o11y
+
+  metrics-computation-engine-rs:
+    build:
+      context: ./telemetry-hub/metrics_computation_engine
+      dockerfile: Dockerfile
+    container_name: mce-rs
+    ports:
+      - "127.0.0.1:18001:8000"
+    env_file:
+      - ./mce.env
+    depends_on:
+      api-layer-rs:
+        condition: service_healthy
+    networks:
+      - risk-supervisor-o11y
