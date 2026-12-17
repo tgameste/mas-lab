@@ -141,7 +141,8 @@ def test_agent_run_renders_summary_and_json_on_valid_event():
     assert len(payload["domains"]) == 3
 
 
-def test_agent_run_emits_usage_on_unparseable_input():
+def test_agent_run_emits_usage_on_unparseable_input(monkeypatch):
+    monkeypatch.delenv("LLM_BASE_MODEL_URL", raising=False)
     agent = RiskSupervisorAgent(name="risk_supervisor")
     events = _run(agent, _ctx(user_content="not a clinical event"))
     assert len(events) == 1

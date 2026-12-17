@@ -1,0 +1,207 @@
+# Copyright 2026 Cisco Systems, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+
+"""LLM intake: read a free-text maternal-health conversation into a clinical event.
+
+This is the only probabilistic step. The model extracts the four inputs the
+risk agents read (blood pressure, gestational age, PlGF, uterine-artery PI);
+the Contract Enforcement Point and every risk decision stay deterministic.
+
+A value reaches the supervisor only if its numbers appear in the conversation
+text. A value the model produced but the text does not contain is dropped and
+reported, so the model cannot introduce a reading the patient never gave.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+import httpx
+
+from app.contracts.messages import ClassificationState
+from app.supervisor import ClinicalEvent
+
+DEFAULT_MODEL = "gpt-6.3-astra-healthcare"
+FIELDS = ("bloodPressure", "gestationalAge", "plgf", "utaPI")
+TRIGGER_TYPE = "conversation-intake"
+
+SYSTEM_PROMPT = (
+    "You extract clinical values from a maternal-health conversation for a "
+    "deterministic risk engine. Return JSON with the keys bloodPressure, "
+    "gestationalAge, plgf and utaPI. Use only values stated in the conversation "
+    "for the current pregnancy. Never infer or estimate a value; use null when "
+    "it is not stated.\n"
+    "- bloodPressure: the most recent reading as 'systolic/diastolic' in mmHg, "
+    "for example '162/108'.\n"
+    "- gestationalAge: weeks and days as 'NNwNd', for example '31w4d'; "
+    "'31 weeks' is '31w0d'.\n"
+    "- plgf: placental growth factor in pg/mL, as a number.\n"
+    "- utaPI: uterine-artery pulsatility index, as a number."
+)
+
+_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "bloodPressure": {"type": ["string", "null"]},
+        "gestationalAge": {"type": ["string", "null"]},
+        "plgf": {"type": ["number", "null"]},
+        "utaPI": {"type": ["number", "null"]},
+    },
+    "required": list(FIELDS),
+    "additionalProperties": False,
+}
+
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+class IntakeError(RuntimeError):
+    """The model call failed or returned something that is not the schema."""
+
+
+@dataclass(frozen=True)
+class IntakeConfig:
+    model: str
+    base_url: str
+    api_key: str = field(repr=False)
+    timeout_s: float = 60.0
+
+    @classmethod
+    def from_env(cls) -> IntakeConfig | None:
+        """Read the model endpoint from the environment; None when unset."""
+        base_url = (os.getenv("LLM_BASE_MODEL_URL") or "").rstrip("/")
+        api_key = os.getenv("LLM_API_KEY") or ""
+        if not base_url or not api_key:
+            return None
+        return cls(
+            model=os.getenv("LLM_MODEL_NAME") or DEFAULT_MODEL,
+            base_url=base_url,
+            api_key=api_key,
+        )
+
+
+@dataclass
+class IntakeResult:
+    requested_model: str
+    model: str
+    extracted: dict[str, str]
+    dropped: dict[str, str]
+    messages: list[dict[str, str]]
+    completion: str
+    usage: dict[str, Any]
+
+    def event(self, text: str) -> ClinicalEvent | None:
+        if not self.extracted:
+            return None
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+        return ClinicalEvent(
+            subject_ref="Patient/unidentified",
+            trigger_ref=f"Conversation/{digest}",
+            trigger_type=TRIGGER_TYPE,
+            clinical_context=dict(self.extracted),
+            current_state=ClassificationState.LOW,
+        )
+
+    def to_wire(self) -> dict[str, Any]:
+        return {
+            "requestedModel": self.requested_model,
+            "model": self.model,
+            "extracted": self.extracted,
+            "dropped": self.dropped,
+            "usage": self.usage,
+        }
+
+
+def _numbers(value: str) -> list[str]:
+    return [n.rstrip("0").rstrip(".") if "." in n else n for n in _NUMBER.findall(value)]
+
+
+def grounded(value: str, text: str) -> bool:
+    """Every number in ``value`` appears as a number in ``text``."""
+    wanted = _numbers(value)
+    if not wanted:
+        return False
+    present = set(_numbers(text))
+    if "w" in value and value.endswith("0d"):
+        wanted = wanted[:1]
+    return all(n in present for n in wanted)
+
+
+def ground(raw: dict[str, Any], text: str) -> tuple[dict[str, str], dict[str, str]]:
+    """Split the model's values into grounded and dropped, as strings."""
+    kept: dict[str, str] = {}
+    dropped: dict[str, str] = {}
+    for name in FIELDS:
+        value = raw.get(name)
+        if value is None or value == "":
+            continue
+        value = str(value).strip()
+        (kept if grounded(value, text) else dropped)[name] = value
+    return kept, dropped
+
+
+async def extract(
+    text: str,
+    config: IntakeConfig,
+    *,
+    client: httpx.AsyncClient | None = None,
+) -> IntakeResult:
+    """Ask the model for the clinical inputs in ``text`` and ground them."""
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": text},
+    ]
+    body = {
+        "model": config.model,
+        "messages": messages,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "maternal_clinical_inputs",
+                "strict": True,
+                "schema": _RESPONSE_SCHEMA,
+            },
+        },
+    }
+    owned = client is None
+    client = client or httpx.AsyncClient(timeout=config.timeout_s)
+    try:
+        response = await client.post(
+            f"{config.base_url}/chat/completions",
+            json=body,
+            headers={"Authorization": f"Bearer {config.api_key}"},
+        )
+    except httpx.HTTPError as exc:
+        raise IntakeError(f"model call failed: {type(exc).__name__}") from exc
+    finally:
+        if owned:
+            await client.aclose()
+    if response.status_code != 200:
+        raise IntakeError(f"model call returned HTTP {response.status_code}")
+    try:
+        payload = response.json()
+        completion = payload["choices"][0]["message"]["content"] or ""
+        raw = json.loads(completion)
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        raise IntakeError("model reply is not the intake schema") from exc
+    if not isinstance(raw, dict):
+        raise IntakeError("model reply is not a JSON object")
+    kept, dropped = ground(raw, text)
+    return IntakeResult(
+        requested_model=config.model,
+        model=str(payload.get("model") or config.model),
+        extracted=kept,
+        dropped=dropped,
+        messages=messages,
+        completion=completion,
+        usage=dict(payload.get("usage") or {}),
+    )

@@ -23,12 +23,18 @@ Input (JSON) example::
       "clinicalContext": {"gestationalAge": "31w4d", "bloodPressure": "162/108"},
       "currentState": "LOW"
     }
+
+Any other text is treated as a conversation: when ``LLM_BASE_MODEL_URL`` and
+``LLM_API_KEY`` are set, ``app.intake`` asks ``LLM_MODEL_NAME`` (default
+``gpt-6.3-astra-healthcare``) to extract the clinical context, keeps only the
+values the text actually states, and hands that event to the same supervisor.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import time
 from collections.abc import AsyncGenerator
 from typing import Any
 
@@ -38,6 +44,7 @@ from google.adk.apps import App
 from google.adk.events.event import Event
 from google.genai import types
 
+from app import intake
 from app.app_utils import observe_setup
 from app.contracts.messages import ClassificationState
 from app.supervisor import ClinicalEvent, RiskSupervisor
@@ -76,6 +83,18 @@ def _invocation_user_text(ctx: InvocationContext) -> str:
     return ""
 
 
+def _not_assessed(reason: str, result: intake.IntakeResult | None) -> str:
+    wire: dict[str, Any] = {"assessed": False, "reason": reason}
+    if result is not None:
+        wire["intake"] = result.to_wire()
+    return (
+        f"risk-supervisor: no assessment was made; {reason}."
+        + "\n\n```json\n"
+        + json.dumps(wire, indent=2)
+        + "\n```"
+    )
+
+
 def parse_event(text: str) -> ClinicalEvent | None:
     """Parse an inbound message into a ``ClinicalEvent`` (JSON only for now)."""
     text = (text or "").strip()
@@ -110,7 +129,8 @@ class RiskSupervisorAgent(BaseAgent):
     ) -> AsyncGenerator[Event, None]:
         user_text = _invocation_user_text(ctx)
         event = parse_event(user_text)
-        if event is None:
+        config = None if event is not None else intake.IntakeConfig.from_env()
+        if event is None and (config is None or not user_text):
             yield self._text_event(ctx, _USAGE)
             return
 
@@ -119,27 +139,76 @@ class RiskSupervisorAgent(BaseAgent):
         invocation = observe_setup.start_invocation(user_text)
         rendered = ""
         try:
-            supervisor = RiskSupervisor(
-                observer=observe_setup.SpanEmittingObserver(invocation)
-            )
-            result = supervisor.handle(event)
-            logger.info(
-                "risk-supervisor: trace=%s domains=%d highest=%s provider_gate=%s",
-                result.trace_id,
-                len(result.outcomes),
-                result.highest_risk.value if result.highest_risk else "n/a",
-                result.provider_decision_required,
-            )
-            rendered = (
-                result.render()
-                + "\n\n```json\n"
-                + json.dumps(result.to_wire(), indent=2)
-                + "\n```"
-            )
-            observe_setup.record_result(invocation, result)
+            intake_result: intake.IntakeResult | None = None
+            if event is None:
+                intake_result, failure = await self._intake(invocation, user_text, config)
+                if intake_result is not None:
+                    event = intake_result.event(user_text)
+                if event is None:
+                    rendered = _not_assessed(failure, intake_result)
+            if event is not None:
+                supervisor = RiskSupervisor(
+                    observer=observe_setup.SpanEmittingObserver(invocation)
+                )
+                result = supervisor.handle(event)
+                logger.info(
+                    "risk-supervisor: trace=%s domains=%d highest=%s provider_gate=%s",
+                    result.trace_id,
+                    len(result.outcomes),
+                    result.highest_risk.value if result.highest_risk else "n/a",
+                    result.provider_decision_required,
+                )
+                wire = result.to_wire()
+                if intake_result is not None:
+                    wire["intake"] = intake_result.to_wire()
+                rendered = (
+                    result.render()
+                    + "\n\n```json\n"
+                    + json.dumps(wire, indent=2)
+                    + "\n```"
+                )
+                observe_setup.record_result(invocation, result)
         finally:
             observe_setup.end_invocation(invocation, rendered)
         yield self._text_event(ctx, rendered)
+
+    async def _intake(
+        self,
+        invocation: observe_setup.Invocation,
+        text: str,
+        config: intake.IntakeConfig,
+    ) -> tuple[intake.IntakeResult | None, str]:
+        started = time.time_ns()
+        try:
+            result = await intake.extract(text, config)
+        except intake.IntakeError as exc:
+            logger.warning("risk-supervisor: intake failed: %s", exc)
+            observe_setup.record_llm_call(
+                invocation,
+                requested_model=config.model,
+                model=config.model,
+                messages=[
+                    {"role": "system", "content": intake.SYSTEM_PROMPT},
+                    {"role": "user", "content": text},
+                ],
+                completion="",
+                usage={},
+                started_ns=started,
+                ended_ns=time.time_ns(),
+                error=str(exc),
+            )
+            return None, f"intake failed: {exc}"
+        observe_setup.record_llm_call(
+            invocation,
+            requested_model=result.requested_model,
+            model=result.model,
+            messages=result.messages,
+            completion=result.completion,
+            usage=result.usage,
+            started_ns=started,
+            ended_ns=time.time_ns(),
+        )
+        return result, "the conversation states none of the inputs the risk agents read"
 
     def _text_event(self, ctx: InvocationContext, text: str) -> Event:
         return Event(

@@ -15,11 +15,12 @@ only watches.
 
 What it emits, and why that shape
 ---------------------------------
-The Risk Supervisor is **fully deterministic** — it makes no LLM calls. That
-rules out MCE's LLM-as-a-judge metrics (Groundedness / ResponseCompleteness /
-GoalSuccessRate all read ``session.llm_spans``, which are built from ``.chat``
-spans we never produce). What the supervisor *does* have is a real multi-agent
-topology, so we emit the span shape MCE's **deterministic** natives read:
+Every risk decision is deterministic. The one LLM call is the conversation
+intake (``app.intake``), recorded by :func:`record_llm_call` as an
+``intake.chat`` span, which is what MCE's LLM-as-a-judge metrics read through
+``session.llm_spans``. A structured JSON event skips intake and emits no
+``.chat`` span. For the multi-agent topology we emit the span shape MCE's
+**deterministic** natives read:
 
 * ``risk_supervisor.agent`` — one AGENT span per invocation (the orchestrator);
 * ``contract_enforcement_point.tool`` — one TOOL span per CEP mediation, marked
@@ -336,6 +337,57 @@ def end_invocation(inv: Invocation, output_text: str) -> None:
             if inv.stack is not None:
                 inv.stack.close()
             inv.active = False
+
+
+def record_llm_call(
+    inv: Invocation,
+    *,
+    requested_model: str,
+    model: str,
+    messages: list[dict[str, str]],
+    completion: str,
+    usage: dict[str, Any],
+    started_ns: int,
+    ended_ns: int,
+    error: str | None = None,
+) -> None:
+    """Emit the intake model call as a ``.chat`` span under the supervisor span.
+
+    MCE builds ``session.llm_spans`` from spans named ``*.chat`` and reads the
+    model from ``gen_ai.response.model`` and the turns from
+    ``gen_ai.prompt.{i}.*`` / ``gen_ai.completion.{i}.*``.
+    """
+    if not inv.active:
+        return
+    try:
+        from ioa_observe.sdk.tracing import get_tracer
+        from ioa_observe.sdk.utils.const import OBSERVE_WORKFLOW_NAME
+        from opentelemetry.trace import Status, StatusCode
+
+        with get_tracer() as tracer:
+            span = tracer.start_span(
+                "intake.chat", context=inv.parent_ctx, start_time=started_ns
+            )
+            span.set_attribute("gen_ai.system", "openai")
+            span.set_attribute("gen_ai.request.model", requested_model)
+            span.set_attribute("gen_ai.response.model", model)
+            span.set_attribute(OBSERVE_WORKFLOW_NAME, _WORKFLOW_NAME)
+            for i, message in enumerate(messages):
+                span.set_attribute(f"gen_ai.prompt.{i}.role", message["role"])
+                span.set_attribute(
+                    f"gen_ai.prompt.{i}.content", message["content"][:8192]
+                )
+            if completion:
+                span.set_attribute("gen_ai.completion.0.role", "assistant")
+                span.set_attribute("gen_ai.completion.0.content", completion[:8192])
+            for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                if isinstance(usage.get(key), int):
+                    span.set_attribute(f"gen_ai.usage.{key}", usage[key])
+            if error:
+                span.set_status(Status(StatusCode.ERROR, error))
+            span.end(end_time=ended_ns)
+    except Exception:
+        logger.exception("record_llm_call failed; continuing.")
 
 
 class SpanEmittingObserver:
