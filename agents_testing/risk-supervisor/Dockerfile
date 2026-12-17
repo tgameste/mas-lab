@@ -1,5 +1,8 @@
 FROM python:3.12-slim
 
+ARG PIP_INDEX_URL=https://pypi.org/simple
+ARG UV_DEFAULT_INDEX=https://pypi.org/simple
+
 RUN pip install --no-cache-dir uv==0.8.13 \
     && useradd --create-home --uid 1001 appuser
 
