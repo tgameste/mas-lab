@@ -2,13 +2,57 @@
   Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
   SPDX-License-Identifier: Apache-2.0
 -->
-# MAS-Lab on Cisco RunOn: healthcare agent measurement for the Internet of Cognition
+# Healthcare AI Systems: Multi-Agent Systems Measurement with AGNTCY MAS-Lab
 
 ## Context
 
 Vijoy Pandey's *Scaling Out Superintelligence* [1] argues that today's agents can connect but cannot think together. Protocols such as MCP and A2A, and the AGNTCY stack (OASF, Agent Directory, Identity, SLIM, Observability), solve the *syntactic* layer. The Internet of Cognition adds the next layers. Cognition State Protocols give agents shared intent. A Cognition Fabric gives them shared context. Cognition Engines give them collective innovation: accelerators, plus guardrails for security, cost and compliance.
 
-**Primary use case: Real-Time Risk Notifications.** Each participant has a Maternal Health Risk Classification: a persistent, multi-domain risk state that every new clinical event re-evaluates. The MVP exercises the blood-pressure and hypertension domain. The state is:
+**Complex healthcare AI systems.** Cisco customers need an AI systems architecture that only Cisco can provide. These architectures and patterns have distinct points of integration where AI can be brought to bear in a trustworthy, secure and flexible manner. The systems will often include **agentic assemblies**: agentic applications that host multiple agents, model access and compliance policies. The healthcare agents will be built by multiple organizations.
+
+![Cisco Health AI layered architecture](images/cisco-health-ai-stack.png)
+
+<p class="figcap">Figure 1. Cisco Health AI: applications and data, orchestration and control, network fabric, compute and storage layers.</p>
+
+Healthcare systems integrators and Cisco clients must take responsibility for ensuring that deployed assemblies are trustworthy for their customers' use cases. Below we describe how to use Outshift MAS-Lab, the AGNTCY Directory and the AGNTCY Observability framework to increase confidence in the quality and dependability of healthcare AI systems.
+
+**Belmont Maternal Health Intelligence Platform.** The Belmont Maternal Health System is an AI-enabled healthcare and research initiative. It is led by Belmont University in Nashville, Tennessee, with Cisco, healthcare providers, community organizations and technology partners.
+
+- **Objective.** Improve maternal and fetal health outcomes by addressing four problems:
+  - fragmented healthcare information;
+  - inadequate prenatal care;
+  - delayed identification of high-risk pregnancies;
+  - poor coordination among providers.
+- **Population.** Women of reproductive age, from preconception through pregnancy and postpartum care, with particular emphasis on underserved populations.
+- **Two interconnected capabilities:**
+  - a **Maternal Health Intelligence Platform** for clinical risk assessment, personalized care pathways, patient engagement and coordinated interventions;
+  - a **Research and Education Portal**, where researchers analyze population health information, evaluate AI models and investigate maternal health outcomes.
+
+The proposed architecture combines Cisco AI infrastructure, Splunk observability, Webex communications, AGNTCY-based AI agents, and standards-based interoperability using FHIR.
+
+Figure 2 shows the platform connecting maternal health providers across Tennessee. It is organized in layers:
+
+- **FHIR as the single source of truth.** A FHIR API gateway (HL7 FHIR R4/R5, SMART on FHIR, OAuth 2 and OpenID Connect, audit) fronts the core FHIR services and one FHIR data layer holding clinical and administrative resources.
+- **AI and analytics services.** These read from that layer: risk prediction and stratification, care-gap identification, care-pathway recommendations, conversational AI, and population and outcome analytics.
+- **Care plan execution.** A CareFlow execution agent orchestrates FHIR CarePlans and Tasks.
+  - It reaches patients through Webex Connect (SMS, WhatsApp, RCS, email, voice, web and mobile).
+  - It hands off to clinicians and care managers through Webex Contact Center when a person must intervene.
+- **Downstream exchange.** Information flows to public health, payers, pharmacies and quality reporting (eCQMs), and through the Tennessee Health Information Exchange (TNHIE).
+- **Clinical programs and standards.** The care plans follow AIM maternal safety bundles and WHO antenatal care guidance, on USCDI v3, CARIN BB, IHE and HIPAA controls.
+
+The program's success measures are:
+
+- improving prenatal resource access by 7%;
+- providing educational resources to 80% of eligible patients;
+- delivering more than 90% of notifications within 48 hours.
+
+The Belmont dashboard also tracks maternal mortality reduction, neonatal co-morbidity reduction, and patient trust and satisfaction against targets. The notification measure is the one the primary use case below serves directly.
+
+![Belmont FHIR-centric maternal health AI architecture](images/belmont-fhir-maternal-health-architecture.jpg)
+
+<p class="figcap">Figure 2. Belmont Maternal Health Intelligence Platform: FHIR-centric maternal health AI architecture, with example provider sites, consumer channels, AI services, care plan execution and health information exchange.</p>
+
+**Primary use case: Risk Notifications.** Each participating mother-to-be has a Maternal Health Risk Classification: a persistent, multi-domain risk state that every new clinical event re-evaluates. The MVP exercises the blood-pressure and hypertension domain. The state is:
 
 - **assembled** from clinical evidence: FHIR observations plus the participant's context and history;
 - **evaluated** by specialized sub-agents, each applying a validated, domain-specific risk model to that evidence;
@@ -20,7 +64,7 @@ The changes in this repository take this use case one step toward the Internet o
 
 ![Clinical workflows and AI agents, from signal to action](images/clinical-workflows-ai-agents.jpg)
 
-<p class="figcap">Figure 1. Real-Time Risk Notifications: clinical workflow and AI agent architecture, from signal to action.</p>
+<p class="figcap">Figure 3. Risk Notifications: clinical workflow and AI agent architecture, from signal to action.</p>
 
 ## 1. Testing challenges
 
@@ -45,7 +89,7 @@ Testing a clinical multi-agent system is harder than testing a model. Four chall
 
 ![From medical benchmarks to reproducible multi-agent evaluation](images/benchmarks-to-multi-agent-evaluation.jpg)
 
-<p class="figcap">Figure 2. From medical benchmarks to reproducible multi-agent evaluation: benchmark sources, the library-healthcare-eval adapters, the maternal-risk multi-agent system under test, and the 11 December 2026 results.</p>
+<p class="figcap">Figure 4. From medical benchmarks to reproducible multi-agent evaluation: benchmark sources, the library-healthcare-eval adapters, the maternal-risk multi-agent system under test, and the 11 December 2026 results.</p>
 
 ## 2. Deployment on Cisco RunOn (OpenShift containers)
 
@@ -99,7 +143,7 @@ The layering is nonetheless the same: Ansible builds and governs the platform, a
 
 ![MAS-Lab healthcare AI on OpenShift](images/mas-lab-healthcare-ai-on-openshift.jpg)
 
-<p class="figcap">Figure 3. MAS-Lab healthcare AI on OpenShift: container builds and image supply, the CAE tenant's workloads and constraints, and the Ansible and Argo CD orchestration on the Cisco AI POD, the planned deployment target.</p>
+<p class="figcap">Figure 5. MAS-Lab healthcare AI on OpenShift: container builds and image supply, the CAE tenant's workloads and constraints, and the Ansible and Argo CD orchestration on the Cisco AI POD, the planned deployment target.</p>
 
 ## 4. Healthcare agent testing that drives experiments
 
@@ -179,6 +223,28 @@ The tool error rate is a guardrail-activation rate, not a malfunction count: it 
   - `maternal-risk-healthbench`;
   - `maternal-risk-cases-0.2`;
   - `maternal-risk-cases-holdout-0.2`.
+
+## 9. UI enhancements: integrated AI Assistant with workflow execution
+
+The studio has a new AI Assistant panel, docked beside every page and scoped to the open library (Healthcare Eval in Figure 6). It has two tabs. **Assistant** is the conversation. **Actions** lists workflow runs that are waiting for the user.
+
+- **Declared workflows.**
+  - Each library declares its workflows in YAML: a title, a description, a slash command, and ordered steps.
+  - The assistant library ships five: `/overview` (project overview), `/tour` (library tour), `/review` (app review), `/run` (run an app) and `/experiment` (run an experiment).
+  - A user starts one with its command, by asking in plain language, or with **Suggest this workflow**.
+- **Approval before action.**
+  - Steps that only read or summarise run on their own.
+  - A step that runs something, an app or an experiment, waits for **Approve** or **Reject**.
+  - In Figure 6, *Run an experiment* on `healthcare-eval` is held at step 1, `run-experiment`, before it summarises the outcome and opens the experiments page.
+- **Runs live in the assistant; the canvas holds objects.**
+  - Workflow runs, their steps and their results stay in the assistant thread.
+  - Users add result objects to a per-conversation canvas only explicitly.
+  - The assistant can start a workflow from the tiles placed there.
+- **Why it matters here.** Experiments on clinical agents are run, summarised and reviewed in one place. Every run that executes code passes a human approval gate first, the same human-in-the-loop principle the risk supervisor applies to clinical decisions.
+
+![MAS-Lab AI Assistant running an experiment workflow](images/ai-assistant-workflow-execution.png)
+
+<p class="figcap">Figure 6. The AI Assistant beside the Experiments page: a run-experiment workflow on the healthcare-eval library waits for approval before it runs.</p>
 
 ## Status and next steps
 
