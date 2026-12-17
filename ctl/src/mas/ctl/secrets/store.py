@@ -18,10 +18,17 @@ def secrets_block(workspace: Any) -> dict[str, Any]:
 
 
 def secrets_dir_from_workspace(workspace: Any, *, override: Path | str | None = None) -> Path:
-    """*override*, else the block's ``dir`` (relative to the workspace root), else ``<root>/.mas/secrets``."""
+    """*override*, else the block's ``dir`` (relative to the workspace root), else ``<root>/.mas/secrets``.
+
+    The root is the workspace config's folder, else ``MAS_WORKSPACE_ROOT`` (it names the workspace
+    even when that folder has no config.yaml), else the current directory.
+    """
     if override:
         return Path(override).expanduser().resolve()
-    root = Path(getattr(workspace, "root", None) or Path.cwd())
+    from mas.runtime import hostenv
+
+    env_root = hostenv.get("MAS_WORKSPACE_ROOT")
+    root = Path(getattr(workspace, "root", None) or (Path(env_root).expanduser() if env_root else Path.cwd()))
     raw = secrets_block(workspace).get("dir") or Path(".mas") / "secrets"
     return (root / Path(str(raw)).expanduser()).resolve()
 

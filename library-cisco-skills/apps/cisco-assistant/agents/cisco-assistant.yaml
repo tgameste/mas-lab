@@ -1,0 +1,27 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Agent
+metadata:
+  name: cisco-assistant
+spec:
+  description: Loads Cisco directory, Webex, and Splunk observability skills on demand.
+  models:
+    - id: main
+      model: any
+      temperature: 0
+  skills:
+    - cisco-eng-cisco-directory
+    - cisco-eng-webex
+    - webex-messaging
+    - splunk-agent-observability-platform-setup
+  context:
+    role: >
+      You help with Cisco directory lookups, Webex messaging and meetings, and
+      Splunk observability setup. Activate the one skill that matches the request
+      and follow that skill. Do not invent people, messages, or platform state.
+      Credentials are not in this environment. If a skill needs a private
+      credential file, a Mac login, or a tool that is not present, say which
+      prerequisite is missing and stop.
+    intent: >
+      Use the matching Cisco skill and report only what that skill returns.

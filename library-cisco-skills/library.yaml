@@ -1,0 +1,14 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Library
+
+name: cisco-skills
+description: >
+  Cisco directory, Webex, and Splunk observability skills. Each skill is a
+  SKILL.md folder the agent loads on demand. Credentials stay outside this
+  library and are read only from the caller's private files at runtime.
+version: "0.1.0"
+
+apps:
+  cisco-assistant: apps/cisco-assistant

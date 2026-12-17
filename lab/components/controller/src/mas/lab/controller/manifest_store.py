@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List
 
-from mas.runtime.constants import WORKSPACE_CONFIG_FILENAME
+from mas.runtime.constants import LAB_CONFIG_FILENAME, LIBRARY_MANIFEST_FILENAME, WORKSPACE_CONFIG_FILENAME
 from mas.lab.controller.lab_registry import LabRegistry, _library_description
 from mas.lab.controller.lab_registry import get_lab_registry
 from mas.ctl.overlay.canvas import overlay_is_layout_only
@@ -23,6 +23,16 @@ _SUBDIRS = {
     "apps": "apps",
     "scenarios": "scenarios",
 }
+
+
+def _scope_kind(path: Path) -> str:
+    """``library`` (has library.yaml), ``lab`` (a .lab folder or lab-config.yaml), else ``app``: a single app
+    listed as its own scope."""
+    if (path / LIBRARY_MANIFEST_FILENAME).is_file():
+        return "library"
+    if path.name.endswith(".lab") or (path / LAB_CONFIG_FILENAME).is_file():
+        return "lab"
+    return "app"
 
 
 class ManifestStore:
@@ -68,6 +78,7 @@ class ManifestStore:
                     "dir": slug,
                     "name": slug.replace("-", " ").replace("_", " ").title(),
                     "description": _library_description(path),
+                    "kind": _scope_kind(path),
                 }
             )
         return items

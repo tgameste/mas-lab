@@ -1,0 +1,5 @@
+apiVersion: mas/v1
+kind: Library
+metadata:
+  name: workspace
+  description: Controller workspace for new applications, overlays, and datasets

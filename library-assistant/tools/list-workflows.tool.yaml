@@ -1,0 +1,25 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: list-workflows
+  description: "The workflow catalog and the actions an ad-hoc workflow step may call."
+  version: "0.1.0"
+  tags: [assistant, workflows]
+
+spec:
+  description: >
+    List every catalog workflow (name, slash command, required context, inputs, steps)
+    and the actions a step may call, marking the ones that run or change something.
+
+  parameters: []
+
+  timeout_seconds: 60
+  read_only: true
+
+  impl:
+    kind: python
+    module_path: ./assistant_tools.py
+    class_name: ListWorkflowsTool

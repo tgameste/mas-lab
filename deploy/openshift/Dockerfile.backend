@@ -1,0 +1,85 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# Controller image for iofa-infra-rtp. This digest is the linux/amd64
+# UBI Python 3.12 image from the public Red Hat registry.
+FROM registry.access.redhat.com/ubi9/python-312@sha256:a35f8ad270a22b2e2ca01d7bd10919caeb540518b412354f2933b30d04e91423
+
+USER 0
+
+RUN dnf install -y git && dnf clean all
+
+RUN python3 -m pip install --no-cache-dir --prefix /usr/local uv
+
+ENV MAS_INSTALL_ROOT=/opt/mas-lab \
+    PATH="/usr/local/bin:${PATH}" \
+    UV_LINK_MODE=copy \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    MAS_WORKSPACE_ROOT=/workspace \
+    MAS_DATA_ROOT=/data \
+    MAS_CONTROLLER_PORT=8090
+
+WORKDIR ${MAS_INSTALL_ROOT}
+
+COPY pyproject.toml uv.lock README.md ./
+COPY runtime/pyproject.toml runtime/
+COPY ctl/pyproject.toml ctl/
+COPY library-standard/pyproject.toml library-standard/
+COPY library-skills/pyproject.toml library-skills/
+COPY library-samples/pyproject.toml library-samples/
+COPY library-lab/pyproject.toml library-lab/
+COPY library-eval/pyproject.toml library-eval/
+COPY library-ioa/pyproject.toml library-ioa/
+COPY library-telemetry/pyproject.toml library-telemetry/
+COPY library-kg/pyproject.toml library-kg/
+COPY library-maternal-health/pyproject.toml library-maternal-health/
+COPY library-healthcare-eval/pyproject.toml library-healthcare-eval/
+COPY library-contact-bio/pyproject.toml library-contact-bio/
+COPY library-assistant/pyproject.toml library-assistant/
+COPY library-gtm-demo/pyproject.toml library-gtm-demo/
+COPY lab/components/core/pyproject.toml lab/components/core/
+COPY lab/components/bench/pyproject.toml lab/components/bench/
+COPY lab/components/controller/pyproject.toml lab/components/controller/
+
+COPY runtime/ runtime/
+COPY ctl/ ctl/
+COPY library-standard/ library-standard/
+COPY library-skills/ library-skills/
+COPY library-samples/ library-samples/
+COPY library-lab/ library-lab/
+COPY library-eval/ library-eval/
+COPY library-ioa/ library-ioa/
+COPY library-telemetry/ library-telemetry/
+COPY library-kg/ library-kg/
+COPY library-maternal-health/ library-maternal-health/
+COPY library-healthcare-eval/ library-healthcare-eval/
+COPY library-contact-bio/ library-contact-bio/
+COPY library-assistant/ library-assistant/
+COPY library-gtm-demo/ library-gtm-demo/
+COPY lab/ lab/
+
+COPY docs/schemas/ docs/schemas/
+COPY library-samples/sample-workspace/config.yaml ./config.yaml
+COPY labs/ labs/
+COPY docs/tutorials/ docs/tutorials/
+
+RUN uv sync --locked --no-dev \
+    && chmod -R a+rX /opt/mas-lab \
+    && mkdir -p /workspace \
+    && chmod 755 /workspace
+
+COPY library-cisco-skills/ library-cisco-skills/
+RUN chmod -R a+rX /opt/mas-lab/library-cisco-skills
+
+COPY docker/backend/entrypoint.sh /usr/local/bin/mas-lab-entrypoint
+RUN chmod 755 /usr/local/bin/mas-lab-entrypoint \
+    && chmod 755 /usr/local/bin/uv
+
+WORKDIR /workspace
+
+USER 1001
+
+EXPOSE 8090
+
+ENTRYPOINT ["/usr/local/bin/mas-lab-entrypoint"]
+CMD ["controller"]

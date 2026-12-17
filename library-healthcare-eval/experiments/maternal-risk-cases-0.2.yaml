@@ -1,0 +1,30 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+#
+# Scores are produced by maternal_cases.py, which calls the risk supervisor
+# directly. This file is the library experiment the studio lists. It does not
+# bind a model: the agents under measurement do not call one.
+experiment:
+  name: maternal-risk-cases-0.2
+  description: >
+    Labeled maternal conversations scored against risk ruleset 0.2.
+    A date is not a blood pressure. One hypertension reading stays
+    provisional. Pre-eclampsia is proposed only with a low PlGF or a
+    high uterine-artery PI. The holdout is a second set. The decision
+    hash checks a second run. A HealthBench rubric score grades a model
+    completion and is a separate measurement.
+  metadata:
+    status: completed
+    executed: true
+    ruleset: "0.2"
+    scores_reproduced: false
+    clinical_certification: false
+    scoring: labeled-case-agreement
+    healthbench_rubric_scored: false
+  scenarios:
+    - id: risk-agents
+      description: Pre-eclampsia, hypertension and cardiovascular agents, ruleset 0.2.
+  dataset:
+    path: ../datasets/maternal-risk-cases.yaml
+  run:
+    n_runs: 1

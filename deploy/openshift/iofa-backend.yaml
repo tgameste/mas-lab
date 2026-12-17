@@ -1,0 +1,177 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mas-lab-backend
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-backend
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mas-lab-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: mas-lab-backend
+        app.kubernetes.io/part-of: mas-lab
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: containers-cisco-com
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-0.2-dir
+          imagePullPolicy: Always
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              mkdir -p /data/home /data/uv-cache /data/trace-cache /data/labs /data/runs /data/workspace /tmp
+              results=/opt/mas-lab/library-healthcare-eval/results
+              for name in maternal-risk-healthbench maternal-risk-cases-0.2 maternal-risk-cases-holdout-0.2; do
+                if [ -d "$results/$name" ]; then
+                  rm -rf "/data/labs/$name"
+                  cp -a "$results/$name" "/data/labs/$name"
+                fi
+              done
+              cd /opt/mas-lab
+              exec uv run --no-sync uvicorn --factory mas.lab.controller.fastapi_app:served_app --host 0.0.0.0 --port 8090
+          env:
+            - name: HOME
+              value: /data/home
+            - name: UV_CACHE_DIR
+              value: /data/uv-cache
+            - name: XDG_CACHE_HOME
+              value: /data/cache
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: MAS_INSTALL_ROOT
+              value: /opt/mas-lab
+            - name: MAS_WORKSPACE_ROOT
+              value: /data/workspace
+            - name: MAS_LAB_ROOT
+              value: /opt/mas-lab
+            - name: MAS_DATA_ROOT
+              value: /data
+            - name: MAS_TRACE_CACHE
+              value: /data/trace-cache
+            - name: MAS_LABS_ROOT
+              value: /data/labs
+            - name: MAS_RUNS_ROOT
+              value: /data/runs
+            - name: MAS_CONTROLLER_PORT
+              value: "8090"
+            - name: MAS_LIBRARY_PATHS
+              value: /opt/mas-lab/library-cisco-skills
+            - name: DIRECTORY_GRPC_TARGET
+              value: dir-release-apiserver:8888
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://otel-collector:4318
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/json
+          ports:
+            - name: http
+              containerPort: 8090
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 40
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            # observability paths resolve against the agent dir, not the run's --events-file
+            - name: contact-bio-traces
+              mountPath: /opt/mas-lab/library-contact-bio/apps/contact-bio-agent/traces
+            - name: contact-bio-agent-traces
+              mountPath: /opt/mas-lab/library-contact-bio/apps/contact-bio-agent/agents/traces
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: contact-bio-traces
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: contact-bio-agent-traces
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mas-lab-backend
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-backend
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  selector:
+    app.kubernetes.io/name: mas-lab-backend
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mas-lab-backend
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-backend
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  host: iofa-ai-iofa-infra-rtp.cloudapps.cisco.com
+  path: /api
+  to:
+    kind: Service
+    name: mas-lab-backend
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None

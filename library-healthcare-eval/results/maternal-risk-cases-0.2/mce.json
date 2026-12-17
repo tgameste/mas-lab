@@ -1,0 +1,68 @@
+{
+  "collector": {
+    "endpoint": null,
+    "pushed": false
+  },
+  "conversations": 30,
+  "experiment": "maternal-risk-cases-0.2",
+  "healthbench": {
+    "clipped_mean": null,
+    "examples": 30,
+    "rubric_scored": 0,
+    "rule": "A HealthBench rubric score grades the model's last turn on each physician-written rubric item. The example score is the points of criteria the grader marked met, divided by the sum of the positive point values. A negative-point item counts in the numerator when the grader marks that behavior present. The score requires a completion and a grader result on every rubric item."
+  },
+  "mce": {
+    "judge_metrics": {
+      "answer_relevancy": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "component_conflict_rate": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "consistency": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "context_preservation": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "goal_success_rate": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "groundedness": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "information_retention": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "intent_recognition_accuracy": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "response_completeness": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "workflow_cohesion_index": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade.",
+      "workflow_efficiency": "Not computed. This agent makes no LLM calls and emits no .chat spans, so an LLM judge has no completion to grade."
+    },
+    "sessions": 30,
+    "trajectory": {
+      "agent_to_agent_interactions": {
+        "sessions": 30,
+        "unit": "transitions",
+        "value": {
+          "maternal-risk-cardiovascular -> maternal-risk-hypertension": 30,
+          "maternal-risk-preeclampsia -> maternal-risk-cardiovascular": 23,
+          "maternal-risk-supervisor -> maternal-risk-cardiovascular": 7,
+          "maternal-risk-supervisor -> maternal-risk-preeclampsia": 23
+        }
+      },
+      "agent_to_tool_interactions": {
+        "sessions": 30,
+        "unit": "transitions",
+        "value": {
+          "(Agent: maternal-risk-supervisor) -> (Tool: contract_enforcement_point)": 90
+        }
+      },
+      "cycles_count": {
+        "mean": 0.0,
+        "sessions": 30,
+        "sum": 0.0,
+        "unit": "cycles"
+      },
+      "graph_determinism_score": {
+        "sessions": 30,
+        "unit": "edit_distance",
+        "value": 1.110344827586207
+      },
+      "tool_error_rate": {
+        "mean": 7.777777777777777,
+        "sessions": 30,
+        "sum": 233.33333333333331,
+        "unit": "%"
+      }
+    }
+  },
+  "ruleset": "0.2",
+  "spans": 203
+}

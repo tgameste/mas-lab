@@ -1,0 +1,19 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+name: find-events
+title: Find events
+description: Ask the Event Tickets agent for hospitality events; each one becomes a tile you can place on the canvas.
+command: /events
+inputs:
+  - name: query
+    description: What to look for, e.g. Thursday Night Football in Minnesota.
+    required: true
+steps:
+  - id: find
+    title: Find events
+    kind: action
+    action: run-app
+    with:
+      library: gtm-demo
+      app: ticket-agent
+      query: "Find events: {{ inputs.query }}"

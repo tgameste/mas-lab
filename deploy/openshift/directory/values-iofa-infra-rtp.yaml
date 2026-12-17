@@ -1,0 +1,82 @@
+# OpenShift overlay for the iofa-infra-rtp tenant, where mas-lab runs.
+# Layer this after install/charts/dir/values-openshift.yaml.
+# The PostgreSQL password is not stored here. Pass it at install time on stdin,
+# e.g. a values document read with `-f -` (see README.md).
+#
+# The cluster only admits signed images from registries it trusts, so the chart's
+# images are copied unchanged, by digest, to containers.cisco.com.
+# standard-csi cannot provision volumes on this cluster; cbs can.
+
+apiserver:
+  image:
+    repository: containers.cisco.com/tgameste/healthcare-ai
+    tag: dir-apiserver-cd723eb0
+    pullSecrets:
+      - name: containers-cisco-com
+  extraEnv:
+    - name: HOME
+      value: /tmp
+  httpGateway:
+    enabled: true
+    catalogTitle: AGNTCY Directory
+  route:
+    enabled: false
+  spire:
+    enabled: false
+  config:
+    authn:
+      enabled: false
+    authz:
+      enabled: false
+    database:
+      postgres:
+        host: dir-release-postgresql
+  reconciler:
+    image:
+      repository: containers.cisco.com/tgameste/healthcare-ai
+      tag: dir-reconciler-cd723eb0
+    config:
+      database:
+        postgres:
+          host: dir-release-postgresql
+  pvc:
+    storageClassName: cbs
+  postgresql:
+    image:
+      registry: containers.cisco.com
+      repository: tgameste/healthcare-ai
+      tag: dir-postgresql-ec3840dfcf0c
+      digest: "sha256:ec3840dfcf0caf786877a67d83bc3ebb0c042fd92445c062ec89c51245290942"
+    primary:
+      persistence:
+        storageClass: cbs
+        # The namespace storage quota allows 2Gi of cbs in total.
+        size: 1Gi
+      # The Bitnami image writes pg_hba with md5 unless this is set. md5 is banned.
+      extraEnvVars:
+        - name: POSTGRESQL_PGHBA_AUTH_METHOD
+          value: scram-sha-256
+      # The chart's default policy allows every namespace to reach port 5432.
+      # iofa-infra-rtp already allows same-namespace traffic, which is what the
+      # apiserver and reconciler need.
+      networkPolicy:
+        enabled: false
+  # The registry holds the records. The chart leaves Zot ephemeral unless this
+  # is on; the claim uses the same storage class as PostgreSQL.
+  zot:
+    image:
+      repository: containers.cisco.com/tgameste/healthcare-ai
+      tag: dir-zot-v2.1.21
+    imagePullSecrets:
+      - name: containers-cisco-com
+    persistence: true
+    pvc:
+      storageClassName: cbs
+      storage: 1Gi
+
+# The Bitnami PostgreSQL chart refuses images from other registries unless allowed.
+global:
+  imagePullSecrets:
+    - containers-cisco-com
+  security:
+    allowInsecureImages: true

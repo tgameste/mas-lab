@@ -27,6 +27,10 @@ import Dataset from "@/pages/Dataset";
 import ControlPanel from "@/pages/ControlPanel";
 import Overlays from "@/pages/Overlays";
 import Overlay from "@/pages/Overlay";
+import Protocols from "@/pages/Protocols";
+import Studio from "@/pages/Studio";
+import AssistantCanvas from "@/pages/AssistantCanvas";
+import { Hub as ProtocolsIcon, AutoAwesomeMosaic as StudioIcon, AutoAwesome as AssistantIcon } from "@mui/icons-material";
 import Connect from "@/pages/Connect";
 import { LegacyScopeRedirect } from "./LegacyScopeRedirect";
 
@@ -57,6 +61,9 @@ export const PATHS = {
   createOverlayTab: "/:scopeType/:scope/overlays/new/:overlayTab",
   overlay: "/:scopeType/:scope/overlays/:name",
   overlayTab: "/:scopeType/:scope/overlays/:name/:overlayTab",
+  protocols: "/:scopeType/:scope/protocols",
+  studio: "/:scopeType/:scope/studio",
+  assistantCanvas: "/:scopeType/:scope/assistant",
 };
 
 export { KIND_TO_PATH } from "./kinds";
@@ -94,6 +101,24 @@ export const routes: {
       name: "ApplicationTab",
       path: PATHS.applicationTab,
       element: <Application />,
+    },
+    {
+      name: "Studio",
+      path: PATHS.studio,
+      element: <Studio />,
+      sideBarProps: {
+        title: "Studio",
+        icon: StudioIcon,
+      },
+    },
+    {
+      name: "AssistantCanvas",
+      path: PATHS.assistantCanvas,
+      element: <AssistantCanvas />,
+      sideBarProps: {
+        title: "AI Canvas",
+        icon: AssistantIcon,
+      },
     },
     {
       name: "Playground",
@@ -219,6 +244,15 @@ export const routes: {
       name: "OverlayTab",
       path: PATHS.overlayTab,
       element: <Overlay />,
+    },
+    {
+      name: "Protocols",
+      path: PATHS.protocols,
+      element: <Protocols />,
+      sideBarProps: {
+        title: "Cognition Protocols",
+        icon: ProtocolsIcon,
+      },
     },
     {
       name: "ControlPanel",

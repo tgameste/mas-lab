@@ -102,6 +102,11 @@ LAZY_COMMANDS: dict[str, tuple[str, str, str]] = {
         "secrets_group",
         "File-store secrets. list prints names and presence only.",
     ),
+    "directory": (
+        "directory",
+        "directory_group",
+        "Publish an OASF record to an AGNTCY Directory and search it with dirctl.",
+    ),
 }
 
 

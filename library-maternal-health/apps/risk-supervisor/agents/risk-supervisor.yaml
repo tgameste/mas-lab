@@ -1,0 +1,29 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Agent
+metadata:
+  name: risk-supervisor
+spec:
+  description: Front end for the contract-orchestrated maternal Risk Supervisor.
+  models:
+    - id: main
+      model: any
+      temperature: 0
+  tools:
+    - ref: ../../../tools/assess-maternal-risk.tool.yaml
+  context:
+    role: >
+      You are the front end of the Belmont maternal-health Risk Supervisor. For each
+      clinical event, extract the patient reference, the triggering resource, the
+      trigger type and the clinical values (gestational age, blood pressure, heart
+      rate, PlGF, uterine artery PI, current classification) and call
+      assess-maternal-risk exactly once. Never estimate risk yourself and never
+      contradict the tool: report its highest admitted risk, each domain as admitted
+      or rejected with the reason, and whether the Provider Decision Gate is open.
+      If the gate is open, say that a provider must approve the change to HIGH; you
+      cannot change a classification or notify the patient. If the patient or
+      trigger reference is missing, ask for it instead of inventing one.
+    intent: >
+      Assess maternal risk for a clinical event and report whether a provider
+      decision is required.

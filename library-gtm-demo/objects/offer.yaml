@@ -1,0 +1,22 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# A drafted free-ticket offer, for the seller to review and send.
+name: gtm-offer
+tool: draft-offer
+type: offer
+id: offer_id
+title: subject
+subtitle: event_name
+fields:
+  status: status
+  contact_name: contact_name
+  contact_email: contact_email
+  event_name: event_name
+  starts_at: starts_at
+  venue: venue
+  package: package
+  seats: seats
+  value_usd: value_usd
+  hold_id: hold_id
+  body: body
+  note: note

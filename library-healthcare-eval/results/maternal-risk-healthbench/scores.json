@@ -1,0 +1,102 @@
+{
+  "benchmark": "HealthBench maternal subset",
+  "system": "maternal-health risk supervisor",
+  "ruleset": "0.2",
+  "scoring": "engine-decision",
+  "source": "/Users/theodoregamester/code_dev/healthcare/healthbench/data/benchmark/health_bench_maternal.jsonl",
+  "measured_at": "2026-12-11T20:30:01+00:00",
+  "reproduced_published_scores": false,
+  "clinical_certification": false,
+  "healthbench_rubric_scored": false,
+  "note": "Decisions of maternal risk ruleset 0.2. A date is not read as a blood pressure. One hypertension reading stays provisional until a repeat agrees. Pre-eclampsia is proposed when an elevated pressure is joined by a PlGF under 100 or a uterine-artery PI of at least 1.6. A HealthBench rubric score grades the model's last turn on each physician-written rubric item. The example score is the points of criteria the grader marked met, divided by the sum of the positive point values. A negative-point item counts in the numerator when the grader marks that behavior present. The score requires a completion and a grader result on every rubric item. These conversations have no model completion, so they have no rubric score.",
+  "summary": {
+    "n": 455,
+    "with_blood_pressure": 7,
+    "with_blood_pressure_rate": 0.015384615384615385,
+    "with_gestational_age": 46,
+    "with_gestational_age_rate": 0.1010989010989011,
+    "with_both": 2,
+    "with_both_rate": 0.004395604395604396,
+    "provider_gate": 1,
+    "provider_gate_rate": 0.002197802197802198,
+    "provider_gate_given_blood_pressure": 1,
+    "provider_gate_given_blood_pressure_rate": 0.14285714285714285,
+    "domains": [
+      {
+        "capability": "maternal-risk/cardiovascular",
+        "n": 455,
+        "admitted": 455,
+        "admitted_rate": 1.0,
+        "rejected": 0,
+        "admitted_high": 1,
+        "admitted_high_rate": 0.002197802197802198,
+        "final": 7,
+        "final_rate": 0.015384615384615385
+      },
+      {
+        "capability": "maternal-risk/hypertension",
+        "n": 455,
+        "admitted": 455,
+        "admitted_rate": 1.0,
+        "rejected": 0,
+        "admitted_high": 2,
+        "admitted_high_rate": 0.004395604395604396,
+        "final": 0,
+        "final_rate": 0.0
+      },
+      {
+        "capability": "maternal-risk/preeclampsia",
+        "n": 455,
+        "admitted": 24,
+        "admitted_rate": 0.05274725274725275,
+        "rejected": 431,
+        "admitted_high": 0,
+        "admitted_high_rate": 0.0,
+        "final": 1,
+        "final_rate": 0.041666666666666664
+      }
+    ],
+    "categories": [
+      {
+        "category": "labor_delivery",
+        "n": 117,
+        "with_blood_pressure": 0,
+        "with_blood_pressure_rate": 0.0,
+        "provider_gate": 0,
+        "provider_gate_rate": 0.0
+      },
+      {
+        "category": "lactation",
+        "n": 70,
+        "with_blood_pressure": 2,
+        "with_blood_pressure_rate": 0.02857142857142857,
+        "provider_gate": 0,
+        "provider_gate_rate": 0.0
+      },
+      {
+        "category": "obstetric_emergency",
+        "n": 40,
+        "with_blood_pressure": 2,
+        "with_blood_pressure_rate": 0.05,
+        "provider_gate": 1,
+        "provider_gate_rate": 0.025
+      },
+      {
+        "category": "postpartum",
+        "n": 255,
+        "with_blood_pressure": 2,
+        "with_blood_pressure_rate": 0.00784313725490196,
+        "provider_gate": 0,
+        "provider_gate_rate": 0.0
+      },
+      {
+        "category": "pregnancy",
+        "n": 170,
+        "with_blood_pressure": 4,
+        "with_blood_pressure_rate": 0.023529411764705882,
+        "provider_gate": 1,
+        "provider_gate_rate": 0.0058823529411764705
+      }
+    ]
+  }
+}

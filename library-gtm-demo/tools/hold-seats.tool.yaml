@@ -1,0 +1,39 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: Tool
+
+metadata:
+  name: hold-seats
+  description: "Hold seats at an event for a contact for 30 minutes (simulated)."
+  version: "0.1.0"
+  tags: [events, sales, demo]
+
+spec:
+  description: "Hold seats at an event for a contact for 30 minutes (simulated). GTM demo: sample data, simulated changes."
+
+  parameters:
+    - name: event_id
+      type: string
+      description: "The event's id from find-events."
+      required: true
+      examples: ["nfl-tnf-min-chi-2026-12-17"]
+    - name: seats
+      type: integer
+      description: "How many seats, 1-4."
+      required: true
+      examples: [2]
+    - name: contact_email
+      type: string
+      description: "The contact the seats are for."
+      required: true
+      examples: ["jane.doe@example.com"]
+
+  timeout_seconds: 30
+  read_only: false
+  open_world: false
+
+  impl:
+    kind: python
+    module_path: ./gtm_tools.py
+    class_name: HoldSeatsTool

@@ -23,6 +23,9 @@ MAS_LAB_ROOT = Path(hostenv.get("MAS_LAB_ROOT", mas_data_root()))
 
 WEB_SEARCH_CACHE_DIR = mas_cache_root() / "web_search"
 
+# Prefix of the temp dir each run-mas job records its events in.
+RUN_EVENTS_DIR_PREFIX = "mas-demo-ui-"
+
 HIDDEN_FILES = {".DS_Store", ".run_ref", ".gitkeep"}
 
 SCHEMAS_DIR = Path(__file__).parent / "schemas"

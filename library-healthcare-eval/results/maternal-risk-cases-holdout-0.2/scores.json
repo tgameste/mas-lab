@@ -1,0 +1,71 @@
+{
+  "benchmark": "maternal-risk-cases-holdout-0.2",
+  "system": "maternal-health risk supervisor",
+  "ruleset": "0.2",
+  "dataset": "maternal-risk-cases-holdout-0.2",
+  "scoring": "agreement with the declared ruleset for each labeled case",
+  "clinical_certification": false,
+  "healthbench_rubric_scored": false,
+  "n": 7,
+  "matched": 7,
+  "matched_rate": 1.0,
+  "decision_sha256": "4639f768ea0da094128019b83b70d9428e920740c37db784b1632c6226644a2f",
+  "cases": [
+    {
+      "id": "holdout-spoken-plgf",
+      "purpose": "Holdout. Spoken 150/96 plus PlGF 40 proposes pre-eclampsia and leaves cardiovascular LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "holdout-repeat-normal",
+      "purpose": "Holdout. Two normal readings written with 'and later'.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "holdout-repeat-severe",
+      "purpose": "Holdout. Two stage-2 readings. Hypertension is final and cardiovascular uses the latest.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "holdout-postpartum-spoken",
+      "purpose": "Holdout. A postpartum interval is not a gestational age, including when the pressure is spoken.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "holdout-date-only",
+      "purpose": "Holdout. A four-digit date is not a blood pressure. The pregnancy week still counts.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    },
+    {
+      "id": "holdout-diastolic-boundary-plgf",
+      "purpose": "Holdout. Diastolic exactly 90 with PlGF 80 proposes pre-eclampsia. Cardiovascular stays LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH"
+    },
+    {
+      "id": "holdout-week-old",
+      "purpose": "Holdout. '3 week old' is an infant's age, not a gestational age, and it is not a blood pressure.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW"
+    }
+  ]
+}

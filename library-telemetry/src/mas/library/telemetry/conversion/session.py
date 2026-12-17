@@ -56,6 +56,23 @@ def check_otlp_headers(headers: Any, *, path: str = "otel.headers") -> dict[str,
     return out
 
 
+def otlp_signal_endpoint(endpoint: str, signal: str) -> str:
+    """OTLP HTTP URL for one signal.
+
+    A collector base such as ``http://localhost:4318`` receives ``/v1/<signal>``.
+    A URL that already names the signal is kept, so Splunk Observability Cloud
+    ``/v2/trace/otlp`` is not rewritten to ``/v2/trace/otlp/v1/traces``.
+    """
+    trimmed = endpoint.rstrip("/")
+    if signal == "traces" and (
+        trimmed.endswith("/v1/traces") or trimmed.endswith("/v2/trace/otlp") or trimmed.endswith("/v2/trace")
+    ):
+        return trimmed
+    if signal == "logs" and (trimmed.endswith("/v1/logs") or trimmed.endswith("/v2/log/otlp")):
+        return trimmed
+    return f"{trimmed}/v1/{signal}"
+
+
 def _otlp_session(endpoint: str) -> Any:
     """The http session an OTLP exporter sends with. Given explicitly, so the SDK does not load a credential
     provider named by ``OTEL_PYTHON_EXPORTER_OTLP_HTTP_*_CREDENTIAL_PROVIDER``. For a loopback endpoint it
@@ -183,7 +200,7 @@ def create_otel_export(
         headers = revealed or None
         exporters.append(
             OTLPSpanExporter(
-                endpoint=f"{otlp_endpoint.rstrip('/')}/v1/traces",
+                endpoint=otlp_signal_endpoint(otlp_endpoint, "traces"),
                 headers=headers,
                 session=_otlp_session(otlp_endpoint),
             )
@@ -234,7 +251,7 @@ def create_otel_export(
             logger_provider.add_log_record_processor(
                 SimpleLogRecordProcessor(
                     OTLPLogExporter(
-                        endpoint=f"{otlp_endpoint.rstrip('/')}/v1/logs",
+                        endpoint=otlp_signal_endpoint(otlp_endpoint, "logs"),
                         headers=headers,
                         session=_otlp_session(otlp_endpoint),
                     )

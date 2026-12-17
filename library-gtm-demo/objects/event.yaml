@@ -1,0 +1,19 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# Each event find-events returns becomes an event on the canvas.
+name: gtm-event
+tool: find-events
+type: event
+each: events
+id: id
+title: name
+subtitle: venue
+fields:
+  category: category
+  starts_at: starts_at
+  venue: venue
+  city: city
+  state: state
+  package: package
+  seats_available: seats_available
+  face_value_usd: face_value_usd

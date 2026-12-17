@@ -13,6 +13,7 @@ export interface OutputFileRowProps {
   file: FlatFile;
   selected: boolean;
   onSelect: (path: string) => void;
+  label?: string;
 }
 
 /** A single, selectable output-file row with type icon, path, and size. */
@@ -20,6 +21,7 @@ export function OutputFileRow({
   file,
   selected,
   onSelect,
+  label,
 }: OutputFileRowProps) {
   const { Icon, color } = fileIconFor(file.name);
   const size = formatSize(file.size);
@@ -42,7 +44,7 @@ export function OutputFileRow({
           whiteSpace: "nowrap",
         }}
       >
-        {prettyPath(file.path)}
+        {label ?? prettyPath(file.path)}
       </Typography>
       {size && (
         <Typography

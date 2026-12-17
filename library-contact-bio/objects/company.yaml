@@ -1,0 +1,16 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# The contact's employer, when the service verified one, becomes a company.
+name: contact-bio-company
+tool: generate-contact-bio
+type: company
+id: profile.company
+title: profile.company
+subtitle: company_bio.one_liner
+fields:
+  about: company_bio.about
+  snapshot: company_bio.snapshot
+  pipeline_narrative: pipeline_snapshot.narrative
+  total_pipeline_usd: pipeline_snapshot.total_pipeline_usd
+  opportunity_count: pipeline_snapshot.unique_opportunity_count
+  primary_stage: pipeline_snapshot.primary_stage

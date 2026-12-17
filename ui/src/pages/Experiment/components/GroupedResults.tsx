@@ -64,8 +64,30 @@ export function GroupedResults({
     );
   }
 
+  const mce = outputFiles.filter((file) => file.name === "mce.html").slice(0, 1);
+  const otherFiles = outputFiles.filter((file) => file.name !== "mce.html");
+
   return (
     <>
+      {mce.length > 0 && (
+        <CollapsibleSection
+          icon={<OutputsIcon sx={{ fontSize: 16, color: "primary.main" }} />}
+          label="MCE metrics"
+        >
+          <List disablePadding dense sx={{ px: 0.5 }}>
+            {mce.map((file) => (
+              <OutputFileRow
+                key={file.path}
+                file={file}
+                label="MCE metrics"
+                selected={selectedPath === file.path}
+                onSelect={onSelect}
+              />
+            ))}
+          </List>
+        </CollapsibleSection>
+      )}
+
       {plots.length > 0 && (
         <CollapsibleSection
           icon={<Icons.ImageOutline sx={{ fontSize: 16, color: "success.main" }} />}
@@ -93,13 +115,13 @@ export function GroupedResults({
         </CollapsibleSection>
       )}
 
-      {outputFiles.length > 0 && (
+      {otherFiles.length > 0 && (
         <CollapsibleSection
           icon={<OutputsIcon sx={{ fontSize: 16, color: "text.secondary" }} />}
           label="Output files"
         >
           <List disablePadding dense sx={{ px: 0.5 }}>
-            {outputFiles.map((file) => (
+            {otherFiles.map((file) => (
               <OutputFileRow
                 key={file.path}
                 file={file}

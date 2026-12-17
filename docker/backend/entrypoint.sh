@@ -59,11 +59,13 @@ if [ -d "${MOUNTED_WORKSPACE}" ]; then
     # A store an earlier image wrote as root: hand it to the workspace's owner, modes unchanged.
     chown -R "${RUN_UID}:${RUN_GID}" "${MOUNTED_WORKSPACE}/.mas/secrets"
   fi
-  if [ "${MAS_WORKSPACE_ROOT}" != "${MOUNTED_WORKSPACE}" ]; then
-    mkdir -p "${MAS_WORKSPACE_ROOT}/.mas"
-    ln -sfn "${MOUNTED_WORKSPACE}/.mas/secrets" "${MAS_WORKSPACE_ROOT}/.mas/secrets"
+  # The install tree is a workspace of its own (its config.yaml) for the libraries baked into the
+  # image, even when the mount is the active workspace, so its store always points at the mount's.
+  if [ "${MAS_INSTALL_ROOT}" != "${MOUNTED_WORKSPACE}" ]; then
+    mkdir -p "${MAS_INSTALL_ROOT}/.mas"
+    ln -sfn "${MOUNTED_WORKSPACE}/.mas/secrets" "${MAS_INSTALL_ROOT}/.mas/secrets"
     if [ "$(id -u)" = "0" ]; then
-      chown -h "${RUN_UID}:${RUN_GID}" "${MAS_WORKSPACE_ROOT}/.mas" "${MAS_WORKSPACE_ROOT}/.mas/secrets"
+      chown -h "${RUN_UID}:${RUN_GID}" "${MAS_INSTALL_ROOT}/.mas" "${MAS_INSTALL_ROOT}/.mas/secrets"
     fi
   fi
 fi

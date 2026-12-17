@@ -1,0 +1,43 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: mas-lab-backend
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-backend
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  lookupPolicy:
+    local: true
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: mas-lab-backend
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: mas-lab-backend
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  successfulBuildsHistoryLimit: 1
+  failedBuildsHistoryLimit: 1
+  completionDeadlineSeconds: 7200
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: deploy/openshift/Dockerfile.backend
+  output:
+    to:
+      kind: ImageStreamTag
+      name: mas-lab-backend:latest
+  resources:
+    requests:
+      cpu: 500m
+      memory: 2Gi
+      ephemeral-storage: 4Gi
+    limits:
+      cpu: "2"
+      memory: 8Gi
+      ephemeral-storage: 16Gi

@@ -1,0 +1,25 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: lab/v1
+kind: Dataset
+metadata:
+  name: maternal-risk-cases-0.2
+  description: >
+    Labeled conversations for maternal risk ruleset 0.2, plus a holdout.
+    The measurement reads the JSONL beside this file. These labels are the
+    declared ruleset. A HealthBench rubric score is a separate measurement
+    of a model completion. The decision hash checks a second run.
+spec:
+  items:
+    - id: maternal-risk-cases-0.2
+      inputs:
+        user: >
+          Development cases are in maternal-risk-cases.jsonl. The holdout
+          is in maternal-risk-cases-holdout.jsonl. Both are scored by
+          maternal_cases.agreement.
+      expectations:
+        details:
+          scoring: labeled-case-agreement
+          ruleset: "0.2"
+          healthbench_rubric_scored: false
+          clinical_certification: false

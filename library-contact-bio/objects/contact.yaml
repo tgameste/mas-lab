@@ -1,0 +1,26 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# A full bio becomes a contact. Pipeline opportunities and the raw record stay out:
+# the agent never shows internal IDs.
+name: contact-bio-contact
+tool: generate-contact-bio
+type: contact
+id: email
+title: profile.full_name
+subtitle: profile.current_title
+fields:
+  email: email
+  title: profile.current_title
+  company: profile.company
+  location: profile.location
+  linkedin_url: profile.linkedin_url
+  identity_confidence: identity_confidence
+  identity_note: identity_note
+  executive_bio: executive_bio
+  short_bio: short_bio
+  role_scope: profile.role_scope
+  authority_tier: profile.authority_tier
+  decision_influence: profile.decision_influence
+  areas_of_interest: profile.areas_of_interest
+  career_history: profile.career_history
+  education: profile.education

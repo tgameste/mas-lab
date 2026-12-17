@@ -1,0 +1,38 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+#
+# Scores are produced by maternal_risk.py, which calls the risk supervisor
+# directly. This file is the library experiment the studio lists. It does not
+# bind a model: the agents under measurement do not call one.
+experiment:
+  name: maternal-risk-healthbench
+  description: >
+    Shipped maternal risk agents measured on the HealthBench maternal
+    conversations. Blood pressure and gestational age are taken only when
+    the agents' own parsers accept them. Each conversation is exported as
+    OpenTelemetry spans in the risk-supervisor shape: a supervisor span, a
+    contract-enforcement tool span per domain, and a domain agent span only
+    when the call was admitted. AGNTCY MCE deterministic metrics are
+    calculated from those spans. LLM-as-judge metrics are not calculated,
+    because these agents make no LLM calls. The HealthBench rubric score
+    is calculated only when a
+    completion and a grader result exist. Published MedGemma and
+    MedAgentBench scores are not reproduced. This is not a clinical
+    certification.
+  metadata:
+    status: completed
+    executed: true
+    scores_reproduced: false
+    clinical_certification: false
+    ruleset: "0.2"
+    scoring: engine-decision
+    healthbench_rubric_scored: false
+    otel_collector: otel-collector:4318
+    mce: deterministic
+  scenarios:
+    - id: risk-agents
+      description: Pre-eclampsia, hypertension and cardiovascular agents, as shipped.
+  dataset:
+    path: ../datasets/healthbench-maternal.yaml
+  run:
+    n_runs: 1

@@ -3,6 +3,16 @@
 // Generated from docs/schemas/controller-openapi.json. Do not edit.
 export type ControllerPath =
   | "/api/artifacts/{artifact_id}"
+  | "/api/assistant/chat"
+  | "/api/assistant/notifications"
+  | "/api/assistant/notifications/read"
+  | "/api/assistant/runs"
+  | "/api/assistant/runs/{run_id}"
+  | "/api/assistant/runs/{run_id}/approve"
+  | "/api/assistant/runs/{run_id}/cancel"
+  | "/api/assistant/runs/{run_id}/reject"
+  | "/api/assistant/runs/{run_id}/retry"
+  | "/api/assistant/workflows"
   | "/api/choices/{choice_kind}"
   | "/api/defaults"
   | "/api/design-patterns"

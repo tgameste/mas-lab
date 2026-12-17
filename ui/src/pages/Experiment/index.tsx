@@ -9,7 +9,7 @@ import {
   Button,
 } from "@open-ui-kit/core";
 import { useNavigate, useParams } from "react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   useExperimentDetail,
   fetchExperimentFile,
@@ -56,6 +56,8 @@ const Experiment = () => {
     [experiment],
   );
 
+  const openedFor = useRef<string | null>(null);
+
   const handleFileSelect = useCallback(
     async (path: string) => {
       setSelectedFile(path);
@@ -77,6 +79,13 @@ const Experiment = () => {
     },
     [id, experiment],
   );
+
+  useEffect(() => {
+    if (!experiment || openedFor.current === id) return;
+    openedFor.current = id;
+    const mce = outputFiles.find((file) => file.name === "mce.html");
+    if (mce) void handleFileSelect(mce.path);
+  }, [experiment, id, outputFiles, handleFileSelect]);
 
   if (isLoading) {
     return (

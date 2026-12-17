@@ -1,0 +1,22 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: mas/v1
+kind: MAS
+metadata:
+  name: cisco-assistant
+  description: >
+    Assistant that loads the Cisco directory, Webex, and Splunk observability skills.
+intent:
+  summary: >
+    Answer a Cisco directory, Webex, or Splunk observability request by activating
+    the matching skill and following it.
+spec:
+  agency:
+    agents:
+      - id: cisco-assistant
+        ref: agents/cisco-assistant.yaml
+  workflow:
+    entry: cisco-assistant
+    nodes:
+      - id: cisco-assistant
+        role: coordinator

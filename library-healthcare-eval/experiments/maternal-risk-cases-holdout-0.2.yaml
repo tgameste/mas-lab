@@ -1,0 +1,27 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+#
+# Second labeled set for ruleset 0.2. It was not used to choose a threshold.
+# A HealthBench rubric score is a separate measurement of a model completion.
+experiment:
+  name: maternal-risk-cases-holdout-0.2
+  description: >
+    Holdout conversations for maternal risk ruleset 0.2. The same contract
+    as the development set: dates are not readings, one hypertension reading
+    stays provisional, and pre-eclampsia needs a low PlGF or a high
+    uterine-artery PI. This set was scored after the rules were fixed.
+  metadata:
+    status: completed
+    executed: true
+    ruleset: "0.2"
+    scores_reproduced: false
+    clinical_certification: false
+    scoring: labeled-case-agreement
+    healthbench_rubric_scored: false
+  scenarios:
+    - id: risk-agents
+      description: Holdout for pre-eclampsia, hypertension and cardiovascular agents.
+  dataset:
+    path: ../datasets/maternal-risk-cases.yaml
+  run:
+    n_runs: 1

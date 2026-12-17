@@ -1,0 +1,20 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# MAS Library Metadata — Maternal health
+# See docs/schemas/library.schema.yaml for the full schema.
+
+apiVersion: mas/v1
+kind: Library
+
+name: maternal-health
+description: >
+  Belmont maternal-health Risk Supervisor. A deterministic, contract-orchestrated
+  engine (pre-eclampsia, hypertension and cardiovascular risk agents behind a
+  Contract Enforcement Point) exposed as a tool, and an app that calls it.
+version: "0.1.0"
+
+apps:
+  risk-supervisor: apps/risk-supervisor
+
+tools:
+  assess-maternal-risk: tools/assess-maternal-risk.tool.yaml

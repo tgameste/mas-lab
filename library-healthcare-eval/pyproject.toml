@@ -1,0 +1,35 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mas-lab-library-healthcare-eval"
+version = "0.1.0"
+description = "Adapters that place published healthcare benchmarks into MAS-Lab datasets without replacing their scorers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+authors = [{name = "Cisco Demand Data Services"}]
+dependencies = []
+
+[project.entry-points."mas.runtime.manifest_libraries"]
+healthcare-eval = "mas.library.healthcare_eval"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "datasets",
+  "experiments",
+  "library.yaml",
+  "src/mas",
+  "README.md",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mas"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"datasets" = "src/mas/library/healthcare_eval/datasets"
+"experiments" = "src/mas/library/healthcare_eval/experiments"
+"library.yaml" = "src/mas/library/healthcare_eval/library.yaml"

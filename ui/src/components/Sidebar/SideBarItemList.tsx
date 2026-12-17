@@ -25,9 +25,11 @@ export const SideBarItemList = () => {
   const allowedPaths = new Set(
     (scope?.kinds ?? []).map((k) => pathForKind(k)).filter(Boolean),
   );
-  // Playground and control panel stay available.
+  // Playground, control panel and the cognition protocols catalog stay available.
   allowedPaths.add("playground");
   allowedPaths.add("control-panel");
+  allowedPaths.add("protocols");
+  allowedPaths.add("studio");
 
   const resolvePath = (routePath: string) =>
     routePath.replace(":scopeType", scopeType).replace(":scope", encodeURIComponent(name));

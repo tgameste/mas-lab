@@ -184,4 +184,7 @@ export const handlers = [
   http.get(`${API}/api/choices/:kind`, () =>
     HttpResponse.json({ models: [{ id: "generic-model", label: "generic-model" }], default: "generic-model" }),
   ),
+  http.get(`${API}/api/assistant/workflows`, () => HttpResponse.json({ workflows: [], actions: [], problems: [] })),
+  http.get(`${API}/api/assistant/runs`, () => HttpResponse.json({ runs: [] })),
+  http.get(`${API}/api/assistant/notifications`, () => HttpResponse.json({ notifications: [] })),
 ];

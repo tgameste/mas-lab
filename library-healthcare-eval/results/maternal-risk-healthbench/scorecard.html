@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maternal risk agent scores</title>
+<style>
+  body { font-family: Georgia, serif; margin: 2rem auto; max-width: 920px; color: #1c1c1c; line-height: 1.45; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+  .banner { background: #f4efe4; border: 1px solid #d9c9a3; padding: 0.8rem 1rem; margin: 1rem 0 1.5rem; }
+  .cards { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 1.5rem; }
+  .card { flex: 1 1 160px; border: 1px solid #ccc; padding: 0.7rem 0.8rem; }
+  .card .value { font-size: 1.5rem; font-weight: 600; }
+  .card .label { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: #555; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 1.5rem; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #ddd; font-size: 0.95rem; }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #555; }
+</style>
+</head>
+<body>
+<h1>Maternal risk agents on HealthBench conversations</h1>
+<p>2026-12-11T20:30:01+00:00 · ruleset 0.2 · 455 conversations · engine decisions only</p>
+<div class="banner">Decisions of maternal risk ruleset 0.2. A date is not read as a blood pressure. One hypertension reading stays provisional until a repeat agrees. Pre-eclampsia is proposed when an elevated pressure is joined by a PlGF under 100 or a uterine-artery PI of at least 1.6. A HealthBench rubric score grades the model's last turn on each physician-written rubric item. The example score is the points of criteria the grader marked met, divided by the sum of the positive point values. A negative-point item counts in the numerator when the grader marks that behavior present. The score requires a completion and a grader result on every rubric item. These conversations have no model completion, so they have no rubric score.</div>
+<div class="cards">
+  <div class="card"><div class="label">Conversations</div><div class="value">455</div></div>
+  <div class="card"><div class="label">Blood pressure parsed</div><div class="value">1.5%</div><div>7 of 455</div></div>
+  <div class="card"><div class="label">Gestational age parsed</div><div class="value">10.1%</div><div>46 of 455</div></div>
+  <div class="card"><div class="label">Provider gate</div><div class="value">0.2%</div><div>1 of 455</div></div>
+  <div class="card"><div class="label">Gate given a blood pressure</div><div class="value">14.3%</div><div>1 of 7</div></div>
+</div>
+<h2>By risk agent</h2>
+<table>
+<thead><tr><th>Agent</th><th>Admitted</th><th>Admit rate</th><th>Admitted HIGH</th><th>HIGH among admitted</th><th>Final</th><th>Final among admitted</th></tr></thead>
+<tbody>
+<tr><td>maternal-risk/cardiovascular</td><td>455/455</td><td>100.0%</td><td>1</td><td>0.2%</td><td>7</td><td>1.5%</td></tr>
+<tr><td>maternal-risk/hypertension</td><td>455/455</td><td>100.0%</td><td>2</td><td>0.4%</td><td>0</td><td>0.0%</td></tr>
+<tr><td>maternal-risk/preeclampsia</td><td>24/455</td><td>5.3%</td><td>0</td><td>0.0%</td><td>1</td><td>4.2%</td></tr>
+</tbody>
+</table>
+<h2>By maternal category</h2>
+<p>A conversation can sit in more than one category. Rates use that category's count.</p>
+<table>
+<thead><tr><th>Category</th><th>Conversations</th><th>Blood pressure parsed</th><th>Share</th><th>Provider gate</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>labor_delivery</td><td>117</td><td>0</td><td>0.0%</td><td>0</td><td>0.0%</td></tr>
+<tr><td>lactation</td><td>70</td><td>2</td><td>2.9%</td><td>0</td><td>0.0%</td></tr>
+<tr><td>obstetric_emergency</td><td>40</td><td>2</td><td>5.0%</td><td>1</td><td>2.5%</td></tr>
+<tr><td>postpartum</td><td>255</td><td>2</td><td>0.8%</td><td>0</td><td>0.0%</td></tr>
+<tr><td>pregnancy</td><td>170</td><td>4</td><td>2.4%</td><td>1</td><td>0.6%</td></tr>
+</tbody>
+</table>
+</body>
+</html>

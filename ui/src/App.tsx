@@ -56,10 +56,13 @@ function ThemedApp() {
   );
 }
 
+const storedMode = window.localStorage.getItem("mas-lab-color-mode");
+const initialMode = storedMode === ThemeMode.Light ? ThemeMode.Light : ThemeMode.Dark;
+
 const App = () => {
   return (
     <QueryClientProvider>
-      <ThemeProvider defaultMode={ThemeMode.Midnight}>
+      <ThemeProvider defaultMode={initialMode}>
         <Router>
           <ThemedApp />
         </Router>
