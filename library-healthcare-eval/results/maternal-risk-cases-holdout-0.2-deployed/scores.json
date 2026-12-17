@@ -1,0 +1,256 @@
+{
+  "benchmark": "maternal-risk-cases-holdout-0.2",
+  "system": "maternal-health risk supervisor, deployed (LLM intake)",
+  "agent_url": "http://127.0.0.1:18081",
+  "ruleset": "0.2",
+  "dataset": "maternal-risk-cases-holdout-0.2",
+  "scoring": "agreement with the declared ruleset for each labeled case; decisions exact, blood pressure and gestational age compared by value",
+  "measured_at": "2026-12-17T23:50:25+00:00",
+  "clinical_certification": false,
+  "healthbench_rubric_scored": false,
+  "intake": {
+    "requested_models": {
+      "gpt-6.3-astra-healthcare": 7
+    },
+    "served_models": {
+      "gpt-6.3-astra": 7
+    },
+    "total_tokens": 2314,
+    "conversations_with_dropped_values": 0,
+    "not_assessed": 0
+  },
+  "n": 7,
+  "matched": 7,
+  "matched_rate": 1.0,
+  "decision_sha256": "1381680cdd25a03de17132f4c7cf89d536a51d622eb1dd7b74712afb929561f3",
+  "cases": [
+    {
+      "id": "holdout-spoken-plgf",
+      "purpose": "Holdout. Spoken 150/96 plus PlGF 40 proposes pre-eclampsia and leaves cardiovascular LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "150/96",
+          "gestationalAge": "22w0d",
+          "plgf": "40"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 38,
+          "total_tokens": 333,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "holdout-repeat-normal",
+      "purpose": "Holdout. Two normal readings written with 'and later'.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "118/70; 122/78",
+          "gestationalAge": "16w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 43,
+          "total_tokens": 338,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "holdout-repeat-severe",
+      "purpose": "Holdout. Two stage-2 readings. Hypertension is final and cardiovascular uses the latest.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "170/100; 168/102",
+          "gestationalAge": "30w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 293,
+          "completion_tokens": 43,
+          "total_tokens": 336,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "holdout-postpartum-spoken",
+      "purpose": "Holdout. A postpartum interval is not a gestational age, including when the pressure is spoken.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "140/88"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 289,
+          "completion_tokens": 35,
+          "total_tokens": 324,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "holdout-date-only",
+      "purpose": "Holdout. A four-digit date is not a blood pressure. The pregnancy week still counts.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "gestationalAge": "19w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 294,
+          "completion_tokens": 36,
+          "total_tokens": 330,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "holdout-diastolic-boundary-plgf",
+      "purpose": "Holdout. Diastolic exactly 90 with PlGF 80 proposes pre-eclampsia. Cardiovascular stays LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "139/90",
+          "gestationalAge": "15w3d",
+          "plgf": "80"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 38,
+          "total_tokens": 333,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "holdout-week-old",
+      "purpose": "Holdout. '3 week old' is an infant's age, not a gestational age, and it is not a blood pressure.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {},
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 287,
+          "completion_tokens": 33,
+          "total_tokens": 320,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

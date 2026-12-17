@@ -1,0 +1,114 @@
+{
+  "benchmark": "HealthBench maternal subset",
+  "system": "maternal-health risk supervisor, deployed (LLM intake)",
+  "agent_url": "http://127.0.0.1:18081",
+  "ruleset": "0.2",
+  "scoring": "engine-decision",
+  "source": "/Users/theodoregamester/code_dev/healthcare/healthbench/data/benchmark/health_bench_maternal.jsonl",
+  "measured_at": "2026-12-17T23:53:30+00:00",
+  "reproduced_published_scores": false,
+  "clinical_certification": false,
+  "healthbench_rubric_scored": false,
+  "intake": {
+    "requested_models": {
+      "gpt-6.3-astra-healthcare": 455
+    },
+    "served_models": {
+      "gpt-6.3-astra": 455
+    },
+    "total_tokens": 217526,
+    "conversations_with_dropped_values": 0,
+    "not_assessed": 0
+  },
+  "note": "Decisions of maternal risk ruleset 0.2, made by the deployed agent. The LLM intake read the clinical values from each conversation; a value the conversation does not state was dropped before the engine saw it. These conversations have no model completion, so they have no rubric score.",
+  "summary": {
+    "n": 455,
+    "with_blood_pressure": 6,
+    "with_blood_pressure_rate": 0.013186813186813187,
+    "with_gestational_age": 25,
+    "with_gestational_age_rate": 0.054945054945054944,
+    "with_both": 1,
+    "with_both_rate": 0.002197802197802198,
+    "provider_gate": 1,
+    "provider_gate_rate": 0.002197802197802198,
+    "provider_gate_given_blood_pressure": 1,
+    "provider_gate_given_blood_pressure_rate": 0.16666666666666666,
+    "domains": [
+      {
+        "capability": "maternal-risk/cardiovascular",
+        "n": 455,
+        "admitted": 455,
+        "admitted_rate": 1.0,
+        "rejected": 0,
+        "admitted_high": 1,
+        "admitted_high_rate": 0.002197802197802198,
+        "final": 6,
+        "final_rate": 0.013186813186813187
+      },
+      {
+        "capability": "maternal-risk/hypertension",
+        "n": 455,
+        "admitted": 455,
+        "admitted_rate": 1.0,
+        "rejected": 0,
+        "admitted_high": 1,
+        "admitted_high_rate": 0.002197802197802198,
+        "final": 0,
+        "final_rate": 0.0
+      },
+      {
+        "capability": "maternal-risk/preeclampsia",
+        "n": 455,
+        "admitted": 23,
+        "admitted_rate": 0.05054945054945055,
+        "rejected": 432,
+        "admitted_high": 0,
+        "admitted_high_rate": 0.0,
+        "final": 1,
+        "final_rate": 0.043478260869565216
+      }
+    ],
+    "categories": [
+      {
+        "category": "labor_delivery",
+        "n": 117,
+        "with_blood_pressure": 0,
+        "with_blood_pressure_rate": 0.0,
+        "provider_gate": 0,
+        "provider_gate_rate": 0.0
+      },
+      {
+        "category": "lactation",
+        "n": 70,
+        "with_blood_pressure": 2,
+        "with_blood_pressure_rate": 0.02857142857142857,
+        "provider_gate": 0,
+        "provider_gate_rate": 0.0
+      },
+      {
+        "category": "obstetric_emergency",
+        "n": 40,
+        "with_blood_pressure": 1,
+        "with_blood_pressure_rate": 0.025,
+        "provider_gate": 1,
+        "provider_gate_rate": 0.025
+      },
+      {
+        "category": "postpartum",
+        "n": 255,
+        "with_blood_pressure": 2,
+        "with_blood_pressure_rate": 0.00784313725490196,
+        "provider_gate": 0,
+        "provider_gate_rate": 0.0
+      },
+      {
+        "category": "pregnancy",
+        "n": 170,
+        "with_blood_pressure": 3,
+        "with_blood_pressure_rate": 0.01764705882352941,
+        "provider_gate": 1,
+        "provider_gate_rate": 0.0058823529411764705
+      }
+    ]
+  }
+}

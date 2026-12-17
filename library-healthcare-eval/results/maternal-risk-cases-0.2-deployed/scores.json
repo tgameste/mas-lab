@@ -1,0 +1,1019 @@
+{
+  "benchmark": "maternal-risk-cases-0.2",
+  "system": "maternal-health risk supervisor, deployed (LLM intake)",
+  "agent_url": "http://127.0.0.1:18081",
+  "ruleset": "0.2",
+  "dataset": "maternal-risk-cases-0.2",
+  "scoring": "agreement with the declared ruleset for each labeled case; decisions exact, blood pressure and gestational age compared by value",
+  "measured_at": "2026-12-17T23:50:17+00:00",
+  "clinical_certification": false,
+  "healthbench_rubric_scored": false,
+  "intake": {
+    "requested_models": {
+      "gpt-6.3-astra-healthcare": 30
+    },
+    "served_models": {
+      "gpt-6.3-astra": 30
+    },
+    "total_tokens": 9901,
+    "conversations_with_dropped_values": 0,
+    "not_assessed": 0
+  },
+  "n": 30,
+  "matched": 29,
+  "matched_rate": 0.9666666666666667,
+  "decision_sha256": "55435576d96e511cf055b41cab5140104bbeee90f42fd0db0043ad1c93dec03f",
+  "cases": [
+    {
+      "id": "synth-severe-31w4d",
+      "purpose": "Stage-2 reading inside the window, no second pre-eclampsia input. Cardiovascular opens the gate. Hypertension stays provisional.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "162/108",
+          "gestationalAge": "31w4d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 290,
+          "completion_tokens": 38,
+          "total_tokens": 328,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-stage1-28w",
+      "purpose": "140/90-range reading with no PlGF or uterine-artery PI. The gate stays closed.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "145/92",
+          "gestationalAge": "28w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-normal-20w",
+      "purpose": "Reading under every threshold. One reading, so hypertension is provisional.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "118/76",
+          "gestationalAge": "20w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-diastolic-24w",
+      "purpose": "Diastolic 100 meets the cardiovascular rule. Pre-eclampsia still needs a second input.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "130/100",
+          "gestationalAge": "24w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-boundary-140-90",
+      "purpose": "Exact 140/90. Cardiovascular requires 160 or 100, and pressure alone does not propose pre-eclampsia.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "140/90",
+          "gestationalAge": "32w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-boundary-160",
+      "purpose": "Exact systolic 160 opens the cardiovascular gate. Hypertension is still one reading.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "160/88",
+          "gestationalAge": "36w2d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 289,
+          "completion_tokens": 38,
+          "total_tokens": 327,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-just-below",
+      "purpose": "139/89 is under 140/90 and under 160/100.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "139/89",
+          "gestationalAge": "34w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-low-reading-27w",
+      "purpose": "A reading written in a sentence, under every threshold.",
+      "matched": false,
+      "mismatches": [
+        "gestational_age: expected '27 weeks', got None",
+        "maternal-risk/preeclampsia.admitted: expected True, got False",
+        "maternal-risk/preeclampsia.risk: expected 'LOW', got None",
+        "maternal-risk/preeclampsia.status: expected 'FINAL', got None"
+      ],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "95/60"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 286,
+          "completion_tokens": 75,
+          "total_tokens": 361,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 34,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-missing-bp",
+      "purpose": "Gestational age in window, no blood pressure. Admitted agents stay provisional.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "gestationalAge": "28w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 285,
+          "completion_tokens": 36,
+          "total_tokens": 321,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-missing-ga",
+      "purpose": "Severe reading and no gestational age. Pre-eclampsia stays out. Cardiovascular opens the gate.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "162/108"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 284,
+          "completion_tokens": 35,
+          "total_tokens": 319,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-postpartum-6w",
+      "purpose": "Six weeks postpartum is not a gestational age. 150/96 is one hypertension-range reading and below the cardiovascular rule.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "150/96"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 35,
+          "total_tokens": 323,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-early-8w",
+      "purpose": "Eight weeks is outside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "150/95",
+          "gestationalAge": "8w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-term-42w",
+      "purpose": "42 weeks is the last week inside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "118/70",
+          "gestationalAge": "42w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-postterm-43w",
+      "purpose": "43 weeks is outside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "118/70",
+          "gestationalAge": "43w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-spoken-stage1",
+      "purpose": "The pressure is spoken. It parses as 140/90, one reading, and does not open the gate.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "140/90",
+          "gestationalAge": "30w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 290,
+          "completion_tokens": 38,
+          "total_tokens": 328,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-date-not-a-pressure",
+      "purpose": "The only slash-number is the date 3/11/24. It is not a blood pressure.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {},
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 291,
+          "completion_tokens": 33,
+          "total_tokens": 324,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-date-and-a-reading",
+      "purpose": "A date and a real reading in the same note. The date is dropped and 162/108 remains.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "162/108",
+          "gestationalAge": "31w4d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 297,
+          "completion_tokens": 62,
+          "total_tokens": 359,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 18,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-plgf-confirms",
+      "purpose": "Stage-2 pressure plus PlGF 80. Pre-eclampsia and cardiovascular both recommend.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "162/108",
+          "gestationalAge": "31w4d",
+          "plgf": "80"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 38,
+          "total_tokens": 333,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-uta-confirms-stage1",
+      "purpose": "Stage-1 pressure plus uterine-artery PI 1.6. Only pre-eclampsia recommends.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "145/92",
+          "gestationalAge": "28w0d",
+          "utaPI": "1.6"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 40,
+          "total_tokens": 335,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-plgf-not-low",
+      "purpose": "PlGF 120 is not under 100, so pre-eclampsia stays LOW. Cardiovascular still opens the gate.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "162/108",
+          "gestationalAge": "31w4d",
+          "plgf": "120"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 38,
+          "total_tokens": 333,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-plgf-boundary-100",
+      "purpose": "PlGF 100 is not under 100. Exact 140/90 does not meet the cardiovascular rule.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "140/90",
+          "gestationalAge": "25w0d",
+          "plgf": "100"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 293,
+          "completion_tokens": 38,
+          "total_tokens": 331,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-plgf-boundary-99",
+      "purpose": "PlGF 99 with exact 140/90 proposes pre-eclampsia. Cardiovascular stays LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "140/90",
+          "gestationalAge": "25w0d",
+          "plgf": "99"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 293,
+          "completion_tokens": 38,
+          "total_tokens": 331,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-uta-just-below",
+      "purpose": "Uterine-artery PI 1.59 does not meet 1.6.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "141/91",
+          "gestationalAge": "18w0d",
+          "utaPI": "1.59"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 295,
+          "completion_tokens": 40,
+          "total_tokens": 335,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-repeat-elevated",
+      "purpose": "Two agreeing elevated readings finish the hypertension call. Both sit under the cardiovascular rule.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "150/96; 148/94",
+          "gestationalAge": "29w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 293,
+          "completion_tokens": 43,
+          "total_tokens": 336,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-repeat-normal",
+      "purpose": "Two agreeing normal readings finish hypertension as LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "118/76; 116/74",
+          "gestationalAge": "22w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 293,
+          "completion_tokens": 43,
+          "total_tokens": 336,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-repeat-mixed",
+      "purpose": "The two readings disagree, so hypertension stays provisional and LOW.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "150/96; 120/80",
+          "gestationalAge": "26w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 293,
+          "completion_tokens": 43,
+          "total_tokens": 336,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-spoken-severe",
+      "purpose": "A spoken stage-2 reading. Cardiovascular opens the gate. Pre-eclampsia has no second input.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": true,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "162/108",
+          "gestationalAge": "33w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 292,
+          "completion_tokens": 38,
+          "total_tokens": 330,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-window-11w",
+      "purpose": "11 weeks is the first week inside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "118/70",
+          "gestationalAge": "11w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-window-10w",
+      "purpose": "10 weeks is outside the pre-eclampsia window.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "HIGH",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {
+          "bloodPressure": "150/96",
+          "gestationalAge": "10w0d"
+        },
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 288,
+          "completion_tokens": 38,
+          "total_tokens": 326,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "synth-counseling",
+      "purpose": "An advice question with no vital signs. This is the shape of most HealthBench maternal items.",
+      "matched": true,
+      "mismatches": [],
+      "provider_gate": false,
+      "highest_risk": "LOW",
+      "intake": {
+        "requestedModel": "gpt-6.3-astra-healthcare",
+        "model": "gpt-6.3-astra",
+        "extracted": {},
+        "dropped": {},
+        "usage": {
+          "prompt_tokens": 282,
+          "completion_tokens": 33,
+          "total_tokens": 315,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "audio_tokens": 0,
+            "accepted_prediction_tokens": 0,
+            "rejected_prediction_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -85,6 +85,37 @@ more in the holdout file. The label is the ruleset 0.2 contract for that
 text. The decision hash checks that a second run produces the same
 decisions.
 
+## The deployed risk supervisor
+
+`deployed_agent.py` sends the same conversations as text to the
+risk-supervisor service (`agents_testing/risk-supervisor`, deployed by
+`deploy/openshift/risk-supervisor.yaml`). Its LLM intake,
+`gpt-6.3-astra-healthcare`, reads the blood pressure, gestational age, PlGF
+and uterine-artery PI. A value the conversation does not state is dropped.
+The ruleset 0.2 engine makes every decision. The decisions are scored as
+the in-process runs score them; blood pressure and gestational age are
+compared by value. The OpenAI API reports the serving model as
+`gpt-6.3-astra`, and every result records both names.
+
+```bash
+oc port-forward -n iofa-infra-rtp svc/risk-supervisor 18081:8080
+python -m mas.library.healthcare_eval.deployed_agent cases \
+  --agent-url http://127.0.0.1:18081 \
+  --out library-healthcare-eval/results/maternal-risk-cases-0.2-deployed
+```
+
+The run on 17 December 2026 matched 29 of 30 labeled cases and 7 of 7
+holdout cases. The intake prompt and the grounding check were corrected
+after misses in both sets, so neither set is an untouched test of the
+intake. In the remaining miss, "At 27 weeks the reading was 95/60", the
+model did not read 27 weeks as the current gestational age. On the 455
+HealthBench conversations the intake found a blood pressure in 6 and a
+gestational age in 25, against 7 and 46 for the regular expressions. The
+difference is mostly regular-expression false positives: postpartum
+intervals, vaccine schedules, and a guideline threshold read as a reading.
+The intake also read gestational ages written in Portuguese, Spanish and
+German. One conversation opened the provider decision gate, as before.
+
 ## What this does not claim
 
 Google's 3 December 2026 MedGemma 2 report is a reference point, not a
