@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../demand-data-services/demand-data-services"
+		},
+		{
+			"path": "../../../../healthcare/healthbench"
+		}
+	],
+	"settings": {}
+}
