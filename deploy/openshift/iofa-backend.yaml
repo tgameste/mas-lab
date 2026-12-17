@@ -37,7 +37,7 @@ spec:
               set -eu
               mkdir -p /data/home /data/uv-cache /data/trace-cache /data/labs /data/runs /data/workspace /tmp
               results=/opt/mas-lab/library-healthcare-eval/results
-              for name in maternal-risk-healthbench maternal-risk-cases-0.2 maternal-risk-cases-holdout-0.2; do
+              for name in maternal-risk-healthbench maternal-risk-cases-0.2 maternal-risk-cases-holdout-0.2 maternal-risk-healthbench-deployed maternal-risk-cases-0.2-deployed maternal-risk-cases-holdout-0.2-deployed; do
                 if [ -d "$results/$name" ]; then
                   rm -rf "/data/labs/$name"
                   cp -a "$results/$name" "/data/labs/$name"

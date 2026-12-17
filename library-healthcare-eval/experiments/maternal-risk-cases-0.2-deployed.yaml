@@ -1,0 +1,32 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+#
+# Scores are produced by deployed_agent.py, which sends each conversation to
+# the risk-supervisor service in iofa-infra-rtp. Its LLM intake reads the
+# clinical values; the ruleset 0.2 engine decides.
+experiment:
+  name: maternal-risk-cases-0.2-deployed
+  description: >
+    The labeled maternal conversations of maternal-risk-cases-0.2, sent as
+    text to the deployed risk supervisor. gpt-6.3-astra-healthcare reads the
+    blood pressure, gestational age, PlGF and uterine-artery PI. A value the
+    conversation does not state is dropped before the engine sees it. Every
+    risk decision is made by the deterministic ruleset 0.2 engine and scored
+    against the same labels as the in-process run.
+  metadata:
+    status: completed
+    executed: true
+    ruleset: "0.2"
+    intake_model: gpt-6.3-astra-healthcare
+    agent: risk-supervisor.iofa-infra-rtp
+    scores_reproduced: false
+    clinical_certification: false
+    scoring: labeled-case-agreement
+    healthbench_rubric_scored: false
+  scenarios:
+    - id: deployed-risk-agents
+      description: Deployed risk supervisor with LLM intake, ruleset 0.2.
+  dataset:
+    path: ../datasets/maternal-risk-cases.yaml
+  run:
+    n_runs: 1

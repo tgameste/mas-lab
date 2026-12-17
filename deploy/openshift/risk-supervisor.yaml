@@ -1,0 +1,115 @@
+# Belmont maternal-health Risk Supervisor (agents_testing/risk-supervisor).
+# The LLM intake reads conversations with LLM_MODEL_NAME; every risk decision
+# stays deterministic. The API key comes from the risk-supervisor-llm Secret,
+# created out of band:
+#   oc create secret generic risk-supervisor-llm --from-env-file=<file holding LLM_API_KEY=...>
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-supervisor
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: risk-supervisor
+    app.kubernetes.io/part-of: mas-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: risk-supervisor
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: risk-supervisor
+        app.kubernetes.io/part-of: mas-lab
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: containers-cisco-com
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1008850000
+        fsGroup: 1008850000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: risk-supervisor
+          image: containers.cisco.com/tgameste/healthcare-ai:risk-supervisor-0.2-intake
+          imagePullPolicy: Always
+          command:
+            - /code/.venv/bin/uvicorn
+            - app.fast_api_app:app
+            - --host=0.0.0.0
+            - --port=8080
+          env:
+            - name: HOME
+              value: /tmp
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: APP_URL
+              value: http://risk-supervisor:8080
+            - name: OTLP_HTTP_ENDPOINT
+              value: http://otel-collector:4318
+            - name: LLM_MODEL_NAME
+              value: gpt-6.3-astra-healthcare
+            - name: LLM_BASE_MODEL_URL
+              value: https://api.openai.com/v1
+            - name: LLM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: risk-supervisor-llm
+                  key: LLM_API_KEY
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1008850000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: adk
+              mountPath: /code/app/.adk
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+        - name: adk
+          emptyDir:
+            sizeLimit: 50Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-supervisor
+  namespace: iofa-infra-rtp
+  labels:
+    app.kubernetes.io/name: risk-supervisor
+spec:
+  selector:
+    app.kubernetes.io/name: risk-supervisor
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

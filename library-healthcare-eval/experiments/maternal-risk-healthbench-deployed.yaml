@@ -1,0 +1,34 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+#
+# Scores are produced by deployed_agent.py against the risk-supervisor service.
+experiment:
+  name: maternal-risk-healthbench-deployed
+  description: >
+    The HealthBench maternal conversations, sent as text to the deployed risk
+    supervisor. gpt-6.3-astra-healthcare reads the clinical values; a value
+    the conversation does not state is dropped. The ruleset 0.2 engine makes
+    every decision. Each conversation is exported as OpenTelemetry spans,
+    including the intake model call as an intake.chat span, and AGNTCY MCE
+    deterministic metrics are calculated from them. The HealthBench rubric
+    score needs a completion and a grader result, so it is not calculated.
+    This is not a clinical certification.
+  metadata:
+    status: completed
+    executed: true
+    ruleset: "0.2"
+    intake_model: gpt-6.3-astra-healthcare
+    agent: risk-supervisor.iofa-infra-rtp
+    scores_reproduced: false
+    clinical_certification: false
+    scoring: engine-decision
+    healthbench_rubric_scored: false
+    otel_collector: otel-collector:4318
+    mce: deterministic
+  scenarios:
+    - id: deployed-risk-agents
+      description: Deployed risk supervisor with LLM intake, ruleset 0.2.
+  dataset:
+    path: ../datasets/healthbench-maternal.yaml
+  run:
+    n_runs: 1
