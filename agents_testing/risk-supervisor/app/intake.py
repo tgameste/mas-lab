@@ -100,9 +100,7 @@ class IntakeResult:
     completion: str
     usage: dict[str, Any]
 
-    def event(self, text: str) -> ClinicalEvent | None:
-        if not self.extracted:
-            return None
+    def event(self, text: str) -> ClinicalEvent:
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
         return ClinicalEvent(
             subject_ref="Patient/unidentified",

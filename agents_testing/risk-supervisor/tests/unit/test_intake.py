@@ -130,12 +130,12 @@ def test_decimal_formatting_does_not_defeat_grounding():
     assert not intake.grounded("1.6", "PI 1.65")
 
 
-def test_no_inputs_means_no_event():
+def test_no_inputs_means_an_empty_context():
     result, _ = _extract("How are you feeling today?", {
         "bloodPressure": None, "gestationalAge": None, "plgf": None, "utaPI": None,
     })
     assert result.extracted == {}
-    assert result.event("How are you feeling today?") is None
+    assert result.event("How are you feeling today?").clinical_context == {}
 
 
 def test_event_is_tagged_as_conversation_intake():
@@ -212,9 +212,15 @@ def test_agent_makes_no_assessment_when_intake_fails(monkeypatch):
     assert "HTTP 401" in payload["reason"]
 
 
-def test_agent_makes_no_assessment_without_inputs(monkeypatch):
+def test_agent_assesses_an_empty_context_without_opening_the_gate(monkeypatch):
     payload = _run_agent(monkeypatch, "Hello", {
         "bloodPressure": None, "gestationalAge": None, "plgf": None, "utaPI": None,
     })
-    assert payload["assessed"] is False
     assert payload["intake"]["extracted"] == {}
+    assert payload["providerDecisionRequired"] is False
+    statuses = {
+        d["capability"]: (d["admitted"], (d["assessment"] or {}).get("status"))
+        for d in payload["domains"]
+    }
+    assert statuses["maternal-risk/preeclampsia"] == (False, None)
+    assert statuses["maternal-risk/hypertension"] == (True, "PROVISIONAL")

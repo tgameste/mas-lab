@@ -83,10 +83,8 @@ def _invocation_user_text(ctx: InvocationContext) -> str:
     return ""
 
 
-def _not_assessed(reason: str, result: intake.IntakeResult | None) -> str:
+def _not_assessed(reason: str) -> str:
     wire: dict[str, Any] = {"assessed": False, "reason": reason}
-    if result is not None:
-        wire["intake"] = result.to_wire()
     return (
         f"risk-supervisor: no assessment was made; {reason}."
         + "\n\n```json\n"
@@ -144,8 +142,8 @@ class RiskSupervisorAgent(BaseAgent):
                 intake_result, failure = await self._intake(invocation, user_text, config)
                 if intake_result is not None:
                     event = intake_result.event(user_text)
-                if event is None:
-                    rendered = _not_assessed(failure, intake_result)
+                else:
+                    rendered = _not_assessed(failure)
             if event is not None:
                 supervisor = RiskSupervisor(
                     observer=observe_setup.SpanEmittingObserver(invocation)
@@ -208,7 +206,7 @@ class RiskSupervisorAgent(BaseAgent):
             started_ns=started,
             ended_ns=time.time_ns(),
         )
-        return result, "the conversation states none of the inputs the risk agents read"
+        return result, ""
 
     def _text_event(self, ctx: InvocationContext, text: str) -> Event:
         return Event(
