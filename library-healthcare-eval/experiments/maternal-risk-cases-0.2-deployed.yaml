@@ -1,7 +1,8 @@
 #  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
 #  SPDX-License-Identifier: Apache-2.0
 #
-# Scores are produced by deployed_agent.py, which sends each conversation to
+# MAS-Lab sends each item to the deployed risk supervisor (apps/risk-supervisor-http).
+# The published scorecard is written by deployed_agent.py, which sends each conversation to
 # the risk-supervisor service in iofa-infra-rtp. Its LLM intake reads the
 # clinical values; the ruleset 0.2 engine decides.
 experiment:
@@ -23,10 +24,21 @@ experiment:
     clinical_certification: false
     scoring: labeled-case-agreement
     healthbench_rubric_scored: false
+  application:
+    manifest: ../apps/risk-supervisor-http/agent.yaml
   scenarios:
     - id: deployed-risk-agents
       description: Deployed risk supervisor with LLM intake, ruleset 0.2.
+      overlays: {logic: [], control: [], infra: []}
   dataset:
     path: ../datasets/maternal-risk-cases.yaml
+  bench_emulation:
+    runtime:
+      cache: disabled
   run:
     n_runs: 1
+  post:
+    - name: score-maternal-risk
+      type: score_maternal_risk
+      config:
+        labels: cases

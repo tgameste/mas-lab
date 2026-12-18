@@ -5,18 +5,11 @@ kind: Dataset
 metadata:
   name: healthbench-maternal
   description: >
-    Pointer to the HealthBench maternal JSONL in the healthbench checkout.
-    The measurement reads that file directly. This manifest does not copy
-    the conversations.
+    The HealthBench maternal conversations, one conversation per item, joined
+    the way the risk measurement reads them. The items file is generated from
+    healthbench/data/benchmark/health_bench_maternal.jsonl with
+    `python -m mas.library.healthcare_eval.deployed_agent items --out datasets
+    --conversations <that file>`. These conversations have no labels; the
+    score_maternal_risk step counts decisions.
 spec:
-  items:
-    - id: external-healthbench-maternal
-      inputs:
-        user: >
-          The maternal HealthBench JSONL lives outside this library, at
-          healthbench/data/benchmark/health_bench_maternal.jsonl. The risk
-          measurement reads that file. This row is a pointer, not a case.
-      expectations:
-        details:
-          scoring: engine-decision
-          healthbench_rubric_scored: false
+  path: healthbench-maternal.items.jsonl

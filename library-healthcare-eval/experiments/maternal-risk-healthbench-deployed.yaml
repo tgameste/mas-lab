@@ -1,7 +1,8 @@
 #  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
 #  SPDX-License-Identifier: Apache-2.0
 #
-# Scores are produced by deployed_agent.py against the risk-supervisor service.
+# MAS-Lab sends each item to the deployed risk supervisor (apps/risk-supervisor-http).
+# The published scorecard is written by deployed_agent.py against the risk-supervisor service.
 experiment:
   name: maternal-risk-healthbench-deployed
   description: >
@@ -25,10 +26,21 @@ experiment:
     healthbench_rubric_scored: false
     otel_collector: otel-collector:4318
     mce: deterministic
+  application:
+    manifest: ../apps/risk-supervisor-http/agent.yaml
   scenarios:
     - id: deployed-risk-agents
       description: Deployed risk supervisor with LLM intake, ruleset 0.2.
+      overlays: {logic: [], control: [], infra: []}
   dataset:
     path: ../datasets/healthbench-maternal.yaml
+  bench_emulation:
+    runtime:
+      cache: disabled
   run:
     n_runs: 1
+  post:
+    - name: score-maternal-risk
+      type: score_maternal_risk
+      config:
+        labels: healthbench

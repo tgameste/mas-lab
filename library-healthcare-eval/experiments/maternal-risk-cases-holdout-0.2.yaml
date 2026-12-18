@@ -18,10 +18,18 @@ experiment:
     clinical_certification: false
     scoring: labeled-case-agreement
     healthbench_rubric_scored: false
+  application:
+    manifest: ../apps/maternal-engine/agent.yaml
   scenarios:
     - id: risk-agents
       description: Holdout for pre-eclampsia, hypertension and cardiovascular agents.
+      overlays: {logic: [], control: [], infra: []}
   dataset:
-    path: ../datasets/maternal-risk-cases.yaml
+    path: ../datasets/maternal-risk-cases-holdout.yaml
   run:
     n_runs: 1
+  post:
+    - name: score-maternal-risk
+      type: score_maternal_risk
+      config:
+        labels: holdout

@@ -1,0 +1,7 @@
+{"id": "holdout-spoken-plgf", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 22 weeks pregnant. My pressure was one fifty over ninety six. PlGF 40."}}
+{"id": "holdout-repeat-normal", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 16 weeks pregnant. Readings were 118/70 and later 122/78."}}
+{"id": "holdout-repeat-severe", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 30 weeks pregnant. Blood pressure 170/100 then 168/102."}}
+{"id": "holdout-postpartum-spoken", "tags": ["domain:maternal_health", "domain:maternal_health:postpartum"], "inputs": {"user": "I am 2 weeks postpartum. Pressure was one forty over eighty eight."}}
+{"id": "holdout-date-only", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "Appointment on 12/05/2024. I am 19 weeks pregnant and feeling fine."}}
+{"id": "holdout-diastolic-boundary-plgf", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 15w3d. The cuff said 139/90. PlGF 80."}}
+{"id": "holdout-week-old", "tags": ["domain:maternal_health", "domain:maternal_health:lactation"], "inputs": {"user": "Is amoxicillin safe while breastfeeding a 3 week old?"}}

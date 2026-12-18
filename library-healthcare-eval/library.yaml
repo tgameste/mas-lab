@@ -13,3 +13,37 @@ description: >
   original scorer needs. It does not run the FHIR environment, reproduce
   published scores, or certify clinical performance.
 version: "0.1.0"
+
+types:
+  - agent_loop
+  - step
+
+apps:
+  risk-supervisor-http: apps/risk-supervisor-http
+  maternal-engine: apps/maternal-engine
+
+plugins:
+  - type: agent_loop
+    name: adk-http
+    urn: mas.agent_loop.adk-http
+    module: mas.library.healthcare_eval.adk_loop
+    class: AdkHttpLoop
+    description: >
+      Send each task to a deployed ADK agent's /run endpoint and return its reply.
+    shortcuts:
+      - adk-http
+  - type: agent_loop
+    name: maternal-engine
+    urn: mas.agent_loop.maternal-engine
+    module: mas.library.healthcare_eval.adk_loop
+    class: MaternalEngineLoop
+    description: >
+      Run the in-process maternal risk engine on regex-lifted values.
+    shortcuts:
+      - maternal-engine
+  - type: step
+    name: score_maternal_risk
+    module: mas.library.healthcare_eval.label_step
+    class: ScoreMaternalRiskStep
+    attributes:
+      worker_safe: true

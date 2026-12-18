@@ -47,20 +47,29 @@ class AgentError(RuntimeError):
     """The agent did not return a reply this module can score."""
 
 
-def reply_payload(events: Any) -> dict[str, Any]:
-    """The JSON block of the last text the agent returned from ``/run``."""
+def reply_text(events: Any) -> str:
+    """The last text the agent returned from ``/run``."""
     if not isinstance(events, list):
         raise AgentError("reply is not a list of events")
     for event in reversed(events):
         parts = ((event or {}).get("content") or {}).get("parts") or []
         text = "".join(part.get("text") or "" for part in parts if isinstance(part, dict))
-        if not text:
-            continue
-        match = _JSON_BLOCK.search(text)
-        if match is None:
-            raise AgentError(text.splitlines()[0][:200])
-        return json.loads(match.group(1))
+        if text:
+            return text
     raise AgentError("reply has no text")
+
+
+def payload_from_text(text: str) -> dict[str, Any]:
+    """The JSON block of one agent reply."""
+    match = _JSON_BLOCK.search(text or "")
+    if match is None:
+        raise AgentError((text or "empty reply").splitlines()[0][:200])
+    return json.loads(match.group(1))
+
+
+def reply_payload(events: Any) -> dict[str, Any]:
+    """The JSON block of the last text the agent returned from ``/run``."""
+    return payload_from_text(reply_text(events))
 
 
 def row_from_payload(example: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
@@ -395,16 +404,52 @@ def run_healthbench(path: Path, agent_url: str, out: Path, *, endpoint: str | No
     return report
 
 
+def dataset_items(examples: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """MAS-Lab dataset items: one user turn holding the whole conversation, as the measurement reads it."""
+    return [
+        {
+            "id": str(example.get("prompt_id") or ""),
+            "tags": [tag for tag in example.get("example_tags") or [] if isinstance(tag, str)],
+            "inputs": {"user": conversation_text(example.get("prompt"))},
+        }
+        for example in examples
+    ]
+
+
+def write_items(dest: Path, examples: list[dict[str, Any]]) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(
+        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in dataset_items(examples)),
+        encoding="utf-8",
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Measure the deployed maternal risk supervisor.")
-    parser.add_argument("which", choices=("cases", "holdout", "healthbench"))
-    parser.add_argument("--agent-url", required=True, help="Base URL of the risk-supervisor service.")
+    parser.add_argument("which", choices=("cases", "holdout", "healthbench", "items"))
+    parser.add_argument("--agent-url", default="", help="Base URL of the risk-supervisor service.")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--conversations", type=Path, help="HealthBench maternal JSONL (healthbench only).")
+    parser.add_argument("--conversations", type=Path, help="HealthBench maternal JSONL (healthbench, items).")
     parser.add_argument("--endpoint", default="", help="OTLP HTTP endpoint. Empty skips the push.")
     parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args(argv)
     endpoint = args.endpoint or None
+    if args.which == "items":
+        out = args.out
+        write_items(
+            out / "maternal-risk-cases.items.jsonl",
+            [maternal_cases.example_of(c) for c in maternal_cases.CASES],
+        )
+        write_items(
+            out / "maternal-risk-cases-holdout.items.jsonl",
+            [maternal_cases.example_of(c) for c in maternal_cases.HOLDOUT],
+        )
+        if args.conversations is not None:
+            write_items(out / "healthbench-maternal.items.jsonl", load_jsonl(args.conversations))
+        print(f"wrote items to {out}")
+        return
+    if not args.agent_url:
+        parser.error(f"{args.which} needs --agent-url")
     if args.which == "healthbench":
         if args.conversations is None:
             parser.error("healthbench needs --conversations")

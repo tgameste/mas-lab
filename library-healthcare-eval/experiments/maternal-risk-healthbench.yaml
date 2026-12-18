@@ -1,9 +1,10 @@
 #  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
 #  SPDX-License-Identifier: Apache-2.0
 #
-# Scores are produced by maternal_risk.py, which calls the risk supervisor
-# directly. This file is the library experiment the studio lists. It does not
-# bind a model: the agents under measurement do not call one.
+# Runs the in-process ruleset 0.2 engine on the regex-lifted values of each
+# conversation. No model is called. The score_maternal_risk step counts the
+# decisions; maternal_risk.py and observability.py write the published
+# scorecard and MCE metrics.
 experiment:
   name: maternal-risk-healthbench
   description: >
@@ -29,10 +30,18 @@ experiment:
     healthbench_rubric_scored: false
     otel_collector: otel-collector:4318
     mce: deterministic
+  application:
+    manifest: ../apps/maternal-engine/agent.yaml
   scenarios:
     - id: risk-agents
       description: Pre-eclampsia, hypertension and cardiovascular agents, as shipped.
+      overlays: {logic: [], control: [], infra: []}
   dataset:
     path: ../datasets/healthbench-maternal.yaml
   run:
     n_runs: 1
+  post:
+    - name: score-maternal-risk
+      type: score_maternal_risk
+      config:
+        labels: healthbench

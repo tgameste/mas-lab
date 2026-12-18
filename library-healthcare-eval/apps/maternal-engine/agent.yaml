@@ -1,0 +1,13 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+# The in-process maternal risk engine, ruleset 0.2. The values are lifted
+# with regular expressions; no model is called.
+apiVersion: mas/v1
+kind: Agent
+metadata:
+  name: maternal-engine
+  description: In-process maternal risk supervisor on regex-lifted values.
+spec:
+  description: Runs the ruleset 0.2 engine on the values the regular expressions read.
+  loop:
+    type: maternal-engine

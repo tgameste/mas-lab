@@ -1,0 +1,12 @@
+#  Copyright (c) 2026 Cisco Systems, Inc. and its affiliates
+#  SPDX-License-Identifier: Apache-2.0
+apiVersion: lab/v1
+kind: Dataset
+metadata:
+  name: maternal-risk-cases-holdout-0.2
+  description: >
+    Holdout conversations for maternal risk ruleset 0.2, one conversation per
+    item. The labels stay in maternal-risk-cases-holdout.jsonl
+    (maternal_cases.HOLDOUT).
+spec:
+  path: maternal-risk-cases-holdout.items.jsonl

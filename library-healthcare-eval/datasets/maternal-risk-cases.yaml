@@ -5,21 +5,11 @@ kind: Dataset
 metadata:
   name: maternal-risk-cases-0.2
   description: >
-    Labeled conversations for maternal risk ruleset 0.2, plus a holdout.
-    The measurement reads the JSONL beside this file. These labels are the
-    declared ruleset. A HealthBench rubric score is a separate measurement
-    of a model completion. The decision hash checks a second run.
+    Labeled conversations for maternal risk ruleset 0.2. Each item is one
+    conversation as a single user turn. The labels stay in
+    maternal-risk-cases.jsonl (maternal_cases.CASES); the score_maternal_risk
+    step scores a run against them. The holdout is
+    maternal-risk-cases-holdout.yaml. Regenerate the items with
+    `python -m mas.library.healthcare_eval.deployed_agent items --out datasets`.
 spec:
-  items:
-    - id: maternal-risk-cases-0.2
-      inputs:
-        user: >
-          Development cases are in maternal-risk-cases.jsonl. The holdout
-          is in maternal-risk-cases-holdout.jsonl. Both are scored by
-          maternal_cases.agreement.
-      expectations:
-        details:
-          scoring: labeled-case-agreement
-          ruleset: "0.2"
-          healthbench_rubric_scored: false
-          clinical_certification: false
+  path: maternal-risk-cases.items.jsonl

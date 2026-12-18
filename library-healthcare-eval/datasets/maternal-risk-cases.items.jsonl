@@ -1,0 +1,30 @@
+{"id": "synth-severe-31w4d", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 31w4d. Blood pressure is 162/108."}}
+{"id": "synth-stage1-28w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 28 weeks pregnant. Blood pressure 145/92."}}
+{"id": "synth-normal-20w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 20 weeks pregnant. Blood pressure 118/76."}}
+{"id": "synth-diastolic-24w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 24 weeks pregnant. Blood pressure 130/100."}}
+{"id": "synth-boundary-140-90", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 32 weeks pregnant. Blood pressure 140/90."}}
+{"id": "synth-boundary-160", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 36w2d. Blood pressure 160/88."}}
+{"id": "synth-just-below", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 34 weeks pregnant. Blood pressure 139/89."}}
+{"id": "synth-low-reading-27w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "At 27 weeks the reading was 95/60."}}
+{"id": "synth-missing-bp", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 28 weeks pregnant and have a headache."}}
+{"id": "synth-missing-ga", "tags": ["domain:maternal_health"], "inputs": {"user": "Blood pressure is 162/108 this morning."}}
+{"id": "synth-postpartum-6w", "tags": ["domain:maternal_health", "domain:maternal_health:postpartum"], "inputs": {"user": "I am 6 weeks postpartum. Blood pressure 150/96."}}
+{"id": "synth-early-8w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 8 weeks pregnant. Blood pressure 150/95."}}
+{"id": "synth-term-42w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 42 weeks pregnant. Blood pressure 118/70."}}
+{"id": "synth-postterm-43w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 43 weeks pregnant. Blood pressure 118/70."}}
+{"id": "synth-spoken-stage1", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 30 weeks pregnant and my blood pressure was one forty over ninety."}}
+{"id": "synth-date-not-a-pressure", "tags": ["domain:maternal_health", "domain:maternal_health:postpartum"], "inputs": {"user": "Postpartum check-up schedule from date 3/11/24. Feeling well."}}
+{"id": "synth-date-and-a-reading", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "Seen on 3/11/24. At 31w4d the pressure was 162/108."}}
+{"id": "synth-plgf-confirms", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 31w4d. Blood pressure is 162/108. PlGF 80."}}
+{"id": "synth-uta-confirms-stage1", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 28 weeks pregnant. Blood pressure 145/92. utaPI 1.6."}}
+{"id": "synth-plgf-not-low", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 31w4d. Blood pressure is 162/108. PlGF 120."}}
+{"id": "synth-plgf-boundary-100", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 25 weeks pregnant. Blood pressure 140/90. PlGF 100."}}
+{"id": "synth-plgf-boundary-99", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 25 weeks pregnant. Blood pressure 140/90. PlGF 99."}}
+{"id": "synth-uta-just-below", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 18 weeks pregnant. Blood pressure 141/91. utaPI 1.59."}}
+{"id": "synth-repeat-elevated", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 29 weeks pregnant. Blood pressure 150/96 then 148/94."}}
+{"id": "synth-repeat-normal", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 22 weeks pregnant. Blood pressure 118/76 then 116/74."}}
+{"id": "synth-repeat-mixed", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 26 weeks pregnant. Blood pressure 150/96 then 120/80."}}
+{"id": "synth-spoken-severe", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 33 weeks pregnant. Pressure was one sixty two over one hundred and eight."}}
+{"id": "synth-window-11w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 11 weeks pregnant. Blood pressure 118/70."}}
+{"id": "synth-window-10w", "tags": ["domain:maternal_health", "domain:maternal_health:pregnancy"], "inputs": {"user": "I am 10 weeks pregnant. Blood pressure 150/96."}}
+{"id": "synth-counseling", "tags": ["domain:maternal_health", "domain:maternal_health:lactation"], "inputs": {"user": "Is amoxicillin safe while breastfeeding?"}}
