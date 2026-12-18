@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-0.2-dir
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-runnable@sha256:b4c8f5b404cdacbd13423daa5c02c647ce802c9d73ee995a1d133a1a35a1147f
           imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:
@@ -38,10 +38,14 @@ spec:
               mkdir -p /data/home /data/uv-cache /data/trace-cache /data/labs /data/runs /data/workspace /tmp
               results=/opt/mas-lab/library-healthcare-eval/results
               for name in maternal-risk-healthbench maternal-risk-cases-0.2 maternal-risk-cases-holdout-0.2 maternal-risk-healthbench-deployed maternal-risk-cases-0.2-deployed maternal-risk-cases-holdout-0.2-deployed; do
-                if [ -d "$results/$name" ]; then
-                  rm -rf "/data/labs/$name"
-                  cp -a "$results/$name" "/data/labs/$name"
-                fi
+                [ -d "$results/$name" ] || continue
+                mkdir -p "/data/labs/$name"
+                for f in "$results/$name"/*; do
+                  if [ "$(basename "$f")" = metadata.yaml ] && [ -e "/data/labs/$name/metadata.yaml" ]; then
+                    continue
+                  fi
+                  cp -a "$f" "/data/labs/$name/"
+                done
               done
               cd /opt/mas-lab
               exec uv run --no-sync uvicorn --factory mas.lab.controller.fastapi_app:served_app --host 0.0.0.0 --port 8090
