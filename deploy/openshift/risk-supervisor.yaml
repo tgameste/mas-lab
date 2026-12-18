@@ -34,7 +34,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: risk-supervisor
-          image: containers.cisco.com/tgameste/healthcare-ai:risk-supervisor-0.2-intake-ga@sha256:553205df5702175f166197523d6d11401cc5c5d35be4a9b580e7c22f6bdb53cd
+          image: containers.cisco.com/tgameste/healthcare-ai:risk-supervisor-0.2.2@sha256:e2a36db7430cd3f70b682ade47c5fad23f2df7cf38c82de6f871518192a8fdc0
           imagePullPolicy: Always
           command:
             - /code/.venv/bin/uvicorn

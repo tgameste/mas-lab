@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-runnable@sha256:b4c8f5b404cdacbd13423daa5c02c647ce802c9d73ee995a1d133a1a35a1147f
+          image: containers.cisco.com/tgameste/healthcare-ai:mas-lab-backend-healthcare-eval-stamped@sha256:dfd02d39fdc51028953dd4f14e9b8bcbd483a020e9a11fb9ea3a48ec703b36bc
           imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:
