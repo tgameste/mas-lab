@@ -68,6 +68,29 @@ def write_session_mappings(output_dir: Path, results_rows: list[dict[str, Any]])
             stream.write(json.dumps(mapping, ensure_ascii=False) + "\n")
 
 
+_RUNNER_METADATA_KEYS = ("error", "pipeline_error")
+
+
+def _keep_post_step_metadata(mas_meta: Any, path: Path) -> None:
+    """Keep the tags and metadata keys that post steps wrote to *path* during the batch.
+
+    The on-disk tags win: a step may have replaced a previous run's tags.
+    """
+    from mas.lab.benchmark.metadata import BenchmarkMetadata
+
+    if not path.is_file():
+        return
+    try:
+        on_disk = BenchmarkMetadata.from_yaml(path)
+    except Exception:
+        logger.debug("suppressed", exc_info=True)
+        return
+    mas_meta.tags = list(on_disk.tags or [])
+    for key, value in (on_disk.metadata or {}).items():
+        if key not in _RUNNER_METADATA_KEYS:
+            mas_meta.metadata[key] = value
+
+
 def update_metadata(
     mas_meta: Any,
     prepared: PreparedBatch,
@@ -78,6 +101,7 @@ def update_metadata(
     pipeline_error: str = "",
 ) -> None:
     """Update metadata.yaml with final counts and terminal status."""
+    _keep_post_step_metadata(mas_meta, prepared.output_dir / "metadata.yaml")
     mas_meta.total_scenarios = len(prepared.loaded_ids)
     mas_meta.completed_scenarios = execution.total_ok
     mas_meta.failed_scenarios = execution.total_fail

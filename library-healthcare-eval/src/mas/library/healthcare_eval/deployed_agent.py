@@ -99,6 +99,7 @@ def row_from_payload(example: dict[str, Any], payload: dict[str, Any]) -> dict[s
         "assessed": payload.get("assessed", True) is not False,
         "error": payload.get("reason") if payload.get("assessed") is False else None,
         "intake": intake,
+        "agent": payload.get("agent") or {},
     }
 
 
@@ -114,6 +115,7 @@ def _failed_row(example: dict[str, Any], error: str) -> dict[str, Any]:
         "assessed": False,
         "error": error,
         "intake": {},
+        "agent": {},
     }
 
 

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+from mas.lab.benchmark.metadata import BenchmarkMetadata
 from mas.library.healthcare_eval import deployed_agent, label_step, maternal_cases
 from mas.library.healthcare_eval.adk_loop import AdkHttpLoop, MaternalEngineLoop
 from mas.library.healthcare_eval.maternal_risk import conversation_text
@@ -87,6 +88,13 @@ def test_score_step_writes_agreement_for_labeled_runs(tmp_path):
     _write_run(tmp_path, "risk-agents", good["prompt_id"], _engine_reply(conversation_text(good["prompt"])))
     _write_run(tmp_path, "risk-agents", bad["prompt_id"], "no json here")
 
+    meta = BenchmarkMetadata.create_new(
+        experiment_name="x", experiment_description="d", experiment_yaml_path="e.yaml",
+        total_scenarios=1, run_dir=tmp_path,
+    )
+    meta.tags = ["agent:maternal-engine@old", "keep-me"]
+    meta.to_yaml(tmp_path / "metadata.yaml")
+
     step = label_step.ScoreMaternalRiskStep(name="score", config={"labels": "cases"})
     ctx = SimpleNamespace(output_dir=tmp_path, base_dir=tmp_path, results={}, artifacts={})
     out = asyncio.run(step.execute(ctx))
@@ -94,8 +102,30 @@ def test_score_step_writes_agreement_for_labeled_runs(tmp_path):
     summary = json.loads((tmp_path / "results" / "maternal_risk_summary.json").read_text())
     assert summary["runs"] == 2 and summary["matched"] == 1
     assert out.metadata["matched_rate"] == 0.5
+    characteristics = summary["run_characteristics"]
+    assert characteristics["items"] == 2 and characteristics["scenarios"] == ["risk-agents"]
+    engine = next(label for label in characteristics["agents"] if label.startswith("maternal-engine@"))
+    assert characteristics["agents"] == {engine: 1, "unstamped": 1}
+    assert summary["tags"] == sorted([f"agent:{engine}", "labels:cases", "model:none", "ruleset:0.2"])
     rows = (tmp_path / "results" / "maternal_risk_runs.csv").read_text().splitlines()
     assert len(rows) == 3
+
+    written = BenchmarkMetadata.from_yaml(tmp_path / "metadata.yaml")
+    assert written.tags == ["keep-me", *summary["tags"]]
+    assert written.metadata["run_characteristics"] == characteristics
+
+
+def test_run_tags_stamp_the_agent_build_and_both_models():
+    rows = [{
+        "scenario": "s", "id": "1", "assessed": True,
+        "agent": {"name": "risk-supervisor", "version": "0.2.1", "commit": "9d723e0e1234"},
+        "intake": {"requestedModel": "gpt-6.3-astra-healthcare", "model": "gpt-6.3-astra"},
+    }]
+    tags = label_step.run_tags(label_step.run_characteristics(rows, "healthbench"))
+    assert tags == [
+        "agent:risk-supervisor@0.2.1+9d723e0e", "labels:healthbench", "model:gpt-6.3-astra-healthcare",
+        "ruleset:0.2", "served-model:gpt-6.3-astra",
+    ]
 
 
 def test_items_files_match_the_labeled_sets():

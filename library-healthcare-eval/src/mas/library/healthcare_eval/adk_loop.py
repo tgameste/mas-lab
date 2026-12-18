@@ -12,12 +12,20 @@ from __future__ import annotations
 
 import json
 import threading
+from importlib.metadata import PackageNotFoundError, version
 
 import httpx
 from mas.library.healthcare_eval.deployed_agent import AgentError, reply_text
 from mas.library.healthcare_eval.maternal_risk import lift_context
 from mas.library.maternal_health.engine.supervisor import ClinicalEvent, RiskSupervisor
 from mas.runtime.boundary.loop import LoopError, LoopReply, LoopTask
+
+
+def _engine_version() -> str:
+    try:
+        return version("mas-lab-library-maternal-health")
+    except PackageNotFoundError:
+        return ""
 
 
 class AdkHttpLoop:
@@ -80,6 +88,7 @@ class MaternalEngineLoop:
             )
         ).to_wire()
         wire["intake"] = {"model": None, "extracted": context, "dropped": {}}
+        wire["agent"] = {"name": "maternal-engine", "version": _engine_version(), "commit": ""}
         return LoopReply(text="```json\n" + json.dumps(wire) + "\n```", context_id=task.session_id)
 
     def close(self) -> None:

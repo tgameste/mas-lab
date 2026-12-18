@@ -75,3 +75,29 @@ def test_n_tests_counts_declared_pairs_even_when_items_skip_scenarios(tmp_path):
     loaded = SimpleNamespace(n_runs=1, exp=SimpleNamespace(execution=None))
     update_metadata(mas_meta, prepared, loaded, SimpleNamespace(total_ok=3, total_fail=0), success=True)
     assert mas_meta.n_tests == 4  # show/list derive items per scenario from it
+
+
+def test_update_metadata_keeps_tags_and_keys_a_post_step_wrote(tmp_path):
+    mas_meta = BenchmarkMetadata.create_new(
+        experiment_name="x",
+        experiment_description="d",
+        experiment_yaml_path="e.yaml",
+        total_scenarios=1,
+        run_dir=tmp_path,
+    )
+    mas_meta.tags = ["agent:a@1"]
+    mas_meta.metadata["error"] = "an earlier failure"
+    mas_meta.to_yaml(tmp_path / "metadata.yaml")
+    on_disk = BenchmarkMetadata.from_yaml(tmp_path / "metadata.yaml")
+    on_disk.tags = ["agent:a@2", "model:m"]
+    on_disk.metadata["run_characteristics"] = {"runs": 3}
+    on_disk.to_yaml(tmp_path / "metadata.yaml")
+
+    prepared = SimpleNamespace(loaded_ids=["baseline"], dataset_items=[{"id": "a"}], output_dir=tmp_path)
+    loaded = SimpleNamespace(n_runs=1, exp=SimpleNamespace(execution=None))
+    update_metadata(mas_meta, prepared, loaded, SimpleNamespace(total_ok=1, total_fail=0), success=True)
+
+    written = BenchmarkMetadata.from_yaml(tmp_path / "metadata.yaml")
+    assert written.tags == ["agent:a@2", "model:m"]
+    assert written.metadata["run_characteristics"] == {"runs": 3}
+    assert "error" not in written.metadata
