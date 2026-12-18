@@ -1,7 +1,7 @@
 status: completed
 experiment_description: Labeled maternal cases sent to the deployed risk supervisor, ruleset 0.2.
-started_at: 2026-12-17T23:50:25+00:00
-completed_at: 2026-12-17T23:50:25+00:00
+started_at: 2026-12-18T01:05:59+00:00
+completed_at: 2026-12-18T01:05:59+00:00
 n_scenarios: 1
 completed_scenarios: 1
 failed_scenarios: 0

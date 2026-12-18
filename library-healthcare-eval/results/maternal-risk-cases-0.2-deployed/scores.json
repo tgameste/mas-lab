@@ -5,9 +5,12 @@
   "ruleset": "0.2",
   "dataset": "maternal-risk-cases-0.2",
   "scoring": "agreement with the declared ruleset for each labeled case; decisions exact, blood pressure and gestational age compared by value",
-  "measured_at": "2026-12-17T23:50:17+00:00",
+  "measured_at": "2026-12-18T01:05:51+00:00",
   "clinical_certification": false,
   "healthbench_rubric_scored": false,
+  "agents": {
+    "risk-supervisor@0.2.2+0d0a8998": 30
+  },
   "intake": {
     "requested_models": {
       "gpt-6.3-astra-healthcare": 30
@@ -15,14 +18,14 @@
     "served_models": {
       "gpt-6.3-astra": 30
     },
-    "total_tokens": 9901,
+    "total_tokens": 10290,
     "conversations_with_dropped_values": 0,
     "not_assessed": 0
   },
   "n": 30,
-  "matched": 29,
-  "matched_rate": 0.9666666666666667,
-  "decision_sha256": "55435576d96e511cf055b41cab5140104bbeee90f42fd0db0043ad1c93dec03f",
+  "matched": 30,
+  "matched_rate": 1.0,
+  "decision_sha256": "eb67edbe4947b3b4dc3c7f084f1ecdc81e97e5ed3132a01e265dbf4484c12e29",
   "cases": [
     {
       "id": "synth-severe-31w4d",
@@ -40,9 +43,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 290,
+          "prompt_tokens": 305,
           "completion_tokens": 38,
-          "total_tokens": 328,
+          "total_tokens": 343,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -73,9 +76,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -106,9 +109,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -139,9 +142,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -172,9 +175,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -205,9 +208,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 289,
+          "prompt_tokens": 304,
           "completion_tokens": 38,
-          "total_tokens": 327,
+          "total_tokens": 342,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -238,9 +241,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -258,33 +261,29 @@
     {
       "id": "synth-low-reading-27w",
       "purpose": "A reading written in a sentence, under every threshold.",
-      "matched": false,
-      "mismatches": [
-        "gestational_age: expected '27 weeks', got None",
-        "maternal-risk/preeclampsia.admitted: expected True, got False",
-        "maternal-risk/preeclampsia.risk: expected 'LOW', got None",
-        "maternal-risk/preeclampsia.status: expected 'FINAL', got None"
-      ],
+      "matched": true,
+      "mismatches": [],
       "provider_gate": false,
       "highest_risk": "LOW",
       "intake": {
         "requestedModel": "gpt-6.3-astra-healthcare",
         "model": "gpt-6.3-astra",
         "extracted": {
-          "bloodPressure": "95/60"
+          "bloodPressure": "95/60",
+          "gestationalAge": "27w0d"
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 286,
-          "completion_tokens": 75,
-          "total_tokens": 361,
+          "prompt_tokens": 301,
+          "completion_tokens": 38,
+          "total_tokens": 339,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
             "audio_tokens": 0
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 34,
+            "reasoning_tokens": 0,
             "audio_tokens": 0,
             "accepted_prediction_tokens": 0,
             "rejected_prediction_tokens": 0
@@ -307,9 +306,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 285,
+          "prompt_tokens": 300,
           "completion_tokens": 36,
-          "total_tokens": 321,
+          "total_tokens": 336,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -339,9 +338,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 284,
+          "prompt_tokens": 299,
           "completion_tokens": 35,
-          "total_tokens": 319,
+          "total_tokens": 334,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -371,9 +370,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 35,
-          "total_tokens": 323,
+          "total_tokens": 338,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -404,9 +403,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -437,9 +436,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -470,9 +469,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -503,9 +502,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 290,
+          "prompt_tokens": 305,
           "completion_tokens": 38,
-          "total_tokens": 328,
+          "total_tokens": 343,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -533,9 +532,9 @@
         "extracted": {},
         "dropped": {},
         "usage": {
-          "prompt_tokens": 291,
+          "prompt_tokens": 306,
           "completion_tokens": 33,
-          "total_tokens": 324,
+          "total_tokens": 339,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -566,16 +565,16 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 297,
-          "completion_tokens": 62,
-          "total_tokens": 359,
+          "prompt_tokens": 312,
+          "completion_tokens": 38,
+          "total_tokens": 350,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
             "audio_tokens": 0
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 18,
+            "reasoning_tokens": 0,
             "audio_tokens": 0,
             "accepted_prediction_tokens": 0,
             "rejected_prediction_tokens": 0
@@ -600,9 +599,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 38,
-          "total_tokens": 333,
+          "total_tokens": 348,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -634,9 +633,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 40,
-          "total_tokens": 335,
+          "total_tokens": 350,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -668,9 +667,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 38,
-          "total_tokens": 333,
+          "total_tokens": 348,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -702,9 +701,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 293,
+          "prompt_tokens": 308,
           "completion_tokens": 38,
-          "total_tokens": 331,
+          "total_tokens": 346,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -736,9 +735,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 293,
+          "prompt_tokens": 308,
           "completion_tokens": 38,
-          "total_tokens": 331,
+          "total_tokens": 346,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -770,9 +769,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 40,
-          "total_tokens": 335,
+          "total_tokens": 350,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -803,9 +802,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 293,
+          "prompt_tokens": 308,
           "completion_tokens": 43,
-          "total_tokens": 336,
+          "total_tokens": 351,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -836,9 +835,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 293,
+          "prompt_tokens": 308,
           "completion_tokens": 43,
-          "total_tokens": 336,
+          "total_tokens": 351,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -869,9 +868,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 293,
+          "prompt_tokens": 308,
           "completion_tokens": 43,
-          "total_tokens": 336,
+          "total_tokens": 351,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -902,9 +901,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 292,
+          "prompt_tokens": 307,
           "completion_tokens": 38,
-          "total_tokens": 330,
+          "total_tokens": 345,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -935,9 +934,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -968,9 +967,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 288,
+          "prompt_tokens": 303,
           "completion_tokens": 38,
-          "total_tokens": 326,
+          "total_tokens": 341,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -998,9 +997,9 @@
         "extracted": {},
         "dropped": {},
         "usage": {
-          "prompt_tokens": 282,
+          "prompt_tokens": 297,
           "completion_tokens": 33,
-          "total_tokens": 315,
+          "total_tokens": 330,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,

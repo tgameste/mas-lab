@@ -5,9 +5,12 @@
   "ruleset": "0.2",
   "dataset": "maternal-risk-cases-holdout-0.2",
   "scoring": "agreement with the declared ruleset for each labeled case; decisions exact, blood pressure and gestational age compared by value",
-  "measured_at": "2026-12-17T23:50:25+00:00",
+  "measured_at": "2026-12-18T01:05:59+00:00",
   "clinical_certification": false,
   "healthbench_rubric_scored": false,
+  "agents": {
+    "risk-supervisor@0.2.2+0d0a8998": 7
+  },
   "intake": {
     "requested_models": {
       "gpt-6.3-astra-healthcare": 7
@@ -15,7 +18,7 @@
     "served_models": {
       "gpt-6.3-astra": 7
     },
-    "total_tokens": 2314,
+    "total_tokens": 2419,
     "conversations_with_dropped_values": 0,
     "not_assessed": 0
   },
@@ -41,9 +44,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 38,
-          "total_tokens": 333,
+          "total_tokens": 348,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -74,9 +77,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 43,
-          "total_tokens": 338,
+          "total_tokens": 353,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -107,9 +110,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 293,
+          "prompt_tokens": 308,
           "completion_tokens": 43,
-          "total_tokens": 336,
+          "total_tokens": 351,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -139,9 +142,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 289,
+          "prompt_tokens": 304,
           "completion_tokens": 35,
-          "total_tokens": 324,
+          "total_tokens": 339,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -171,9 +174,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 294,
+          "prompt_tokens": 309,
           "completion_tokens": 36,
-          "total_tokens": 330,
+          "total_tokens": 345,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -205,9 +208,9 @@
         },
         "dropped": {},
         "usage": {
-          "prompt_tokens": 295,
+          "prompt_tokens": 310,
           "completion_tokens": 38,
-          "total_tokens": 333,
+          "total_tokens": 348,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,
@@ -235,9 +238,9 @@
         "extracted": {},
         "dropped": {},
         "usage": {
-          "prompt_tokens": 287,
+          "prompt_tokens": 302,
           "completion_tokens": 33,
-          "total_tokens": 320,
+          "total_tokens": 335,
           "prompt_tokens_details": {
             "cached_tokens": 0,
             "cache_write_tokens": 0,

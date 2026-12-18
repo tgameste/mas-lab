@@ -57,21 +57,9 @@ def last_reply(run_dir: Path) -> str | None:
 TAG_PREFIXES = ("agent:", "model:", "served-model:", "ruleset:", "labels:")
 
 
-def agent_label(agent: dict[str, Any]) -> str:
-    """``name@version+commit`` for one reply's build stamp; empty without a stamp."""
-    if not agent.get("name"):
-        return ""
-    label = f"{agent['name']}@{agent.get('version') or 'unknown'}"
-    commit = str(agent.get("commit") or "")
-    return f"{label}+{commit[:8]}" if commit else label
-
-
 def run_characteristics(rows: list[dict[str, Any]], labels: str) -> dict[str, Any]:
     """What ran: agent builds, models, items, runs and when the runs were scored."""
-    agents: dict[str, int] = {}
-    for row in rows:
-        label = agent_label(row.get("agent") or {}) or "unstamped"
-        agents[label] = agents.get(label, 0) + 1
+    agents = deployed_agent.agent_builds(rows)
     usage = deployed_agent._usage(rows)
     return {
         "labels": labels,
@@ -177,7 +165,7 @@ class ScoreMaternalRiskStep(PipelineStep):
             )
             for row in rows:
                 writer.writerow(
-                    [row["scenario"], row["id"], row["run"], agent_label(row.get("agent") or {}),
+                    [row["scenario"], row["id"], row["run"], deployed_agent.agent_label(row.get("agent") or {}),
                      (row.get("intake") or {}).get("model") or "", row["assessed"], row["highest_risk"],
                      row["provider_decision_required"], row["blood_pressure"], row["gestational_age"],
                      row.get("matched", ""), "; ".join(row.get("mismatches") or []), row["error"] or ""]

@@ -224,6 +224,24 @@ def _usage(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def agent_label(agent: dict[str, Any]) -> str:
+    """``name@version+commit`` for one reply's build stamp; empty without a stamp."""
+    if not agent.get("name"):
+        return ""
+    label = f"{agent['name']}@{agent.get('version') or 'unknown'}"
+    commit = str(agent.get("commit") or "")
+    return f"{label}+{commit[:8]}" if commit else label
+
+
+def agent_builds(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """How many replies each agent build produced; ``unstamped`` for replies without a stamp."""
+    builds: dict[str, int] = {}
+    for row in rows:
+        label = agent_label(row.get("agent") or {}) or "unstamped"
+        builds[label] = builds.get(label, 0) + 1
+    return builds
+
+
 def cases_report(
     cases: list[dict[str, Any]], rows: list[dict[str, Any]], *, dataset: str, agent_url: str
 ) -> dict[str, Any]:
@@ -256,6 +274,7 @@ def cases_report(
         "measured_at": _now(),
         "clinical_certification": False,
         "healthbench_rubric_scored": False,
+        "agents": agent_builds(rows),
         "intake": _usage(rows),
         "n": len(results),
         "matched": matched,
@@ -279,6 +298,7 @@ def healthbench_report(rows: list[dict[str, Any]], *, source: str, agent_url: st
         "reproduced_published_scores": False,
         "clinical_certification": False,
         "healthbench_rubric_scored": False,
+        "agents": agent_builds(rows),
         "intake": _usage(rows),
         "note": (
             f"Decisions of maternal risk ruleset {ENGINE_RULESET}, made by the deployed "
@@ -310,6 +330,9 @@ def spans(examples: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[di
                 "gen_ai.completion.0.content": json.dumps(intake.get("extracted") or {}),
                 "application_id": "maternal-risk-healthbench",
             }
+            agent = row.get("agent") or {}
+            if agent.get("name"):
+                attributes.update({f"agent.{key}": str(agent.get(key) or "") for key in ("name", "version", "commit")})
             for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
                 if isinstance(usage.get(key), int):
                     attributes[f"gen_ai.usage.{key}"] = usage[key]

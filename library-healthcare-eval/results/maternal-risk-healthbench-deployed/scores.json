@@ -5,10 +5,13 @@
   "ruleset": "0.2",
   "scoring": "engine-decision",
   "source": "/Users/theodoregamester/code_dev/healthcare/healthbench/data/benchmark/health_bench_maternal.jsonl",
-  "measured_at": "2026-12-17T23:53:30+00:00",
+  "measured_at": "2026-12-18T01:08:55+00:00",
   "reproduced_published_scores": false,
   "clinical_certification": false,
   "healthbench_rubric_scored": false,
+  "agents": {
+    "risk-supervisor@0.2.2+0d0a8998": 455
+  },
   "intake": {
     "requested_models": {
       "gpt-6.3-astra-healthcare": 455
@@ -16,7 +19,7 @@
     "served_models": {
       "gpt-6.3-astra": 455
     },
-    "total_tokens": 217526,
+    "total_tokens": 224363,
     "conversations_with_dropped_values": 0,
     "not_assessed": 0
   },
@@ -25,8 +28,8 @@
     "n": 455,
     "with_blood_pressure": 6,
     "with_blood_pressure_rate": 0.013186813186813187,
-    "with_gestational_age": 25,
-    "with_gestational_age_rate": 0.054945054945054944,
+    "with_gestational_age": 26,
+    "with_gestational_age_rate": 0.05714285714285714,
     "with_both": 1,
     "with_both_rate": 0.002197802197802198,
     "provider_gate": 1,
@@ -59,13 +62,13 @@
       {
         "capability": "maternal-risk/preeclampsia",
         "n": 455,
-        "admitted": 23,
-        "admitted_rate": 0.05054945054945055,
-        "rejected": 432,
+        "admitted": 24,
+        "admitted_rate": 0.05274725274725275,
+        "rejected": 431,
         "admitted_high": 0,
         "admitted_high_rate": 0.0,
         "final": 1,
-        "final_rate": 0.043478260869565216
+        "final_rate": 0.041666666666666664
       }
     ],
     "categories": [

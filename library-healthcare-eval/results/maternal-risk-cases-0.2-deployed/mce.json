@@ -32,9 +32,9 @@
         "unit": "transitions",
         "value": {
           "maternal-risk-cardiovascular -> maternal-risk-hypertension": 30,
-          "maternal-risk-preeclampsia -> maternal-risk-cardiovascular": 22,
-          "maternal-risk-supervisor -> maternal-risk-cardiovascular": 8,
-          "maternal-risk-supervisor -> maternal-risk-preeclampsia": 22
+          "maternal-risk-preeclampsia -> maternal-risk-cardiovascular": 23,
+          "maternal-risk-supervisor -> maternal-risk-cardiovascular": 7,
+          "maternal-risk-supervisor -> maternal-risk-preeclampsia": 23
         }
       },
       "agent_to_tool_interactions": {
@@ -53,16 +53,16 @@
       "graph_determinism_score": {
         "sessions": 30,
         "unit": "edit_distance",
-        "value": 1.2137931034482758
+        "value": 1.110344827586207
       },
       "tool_error_rate": {
-        "mean": 8.888888888888888,
+        "mean": 7.777777777777777,
         "sessions": 30,
-        "sum": 266.66666666666663,
+        "sum": 233.33333333333331,
         "unit": "%"
       }
     }
   },
   "ruleset": "0.2",
-  "spans": 232
+  "spans": 233
 }

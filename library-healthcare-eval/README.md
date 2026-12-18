@@ -104,17 +104,28 @@ python -m mas.library.healthcare_eval.deployed_agent cases \
   --out library-healthcare-eval/results/maternal-risk-cases-0.2-deployed
 ```
 
-The run on 17 December 2026 matched 29 of 30 labeled cases and 7 of 7
-holdout cases. The intake prompt and the grounding check were corrected
-after misses in both sets, so neither set is an untouched test of the
-intake. In the remaining miss, "At 27 weeks the reading was 95/60", the
-model did not read 27 weeks as the current gestational age. On the 455
-HealthBench conversations the intake found a blood pressure in 6 and a
-gestational age in 25, against 7 and 46 for the regular expressions. The
-difference is mostly regular-expression false positives: postpartum
-intervals, vaccine schedules, and a guideline threshold read as a reading.
-The intake also read gestational ages written in Portuguese, Spanish and
-German. One conversation opened the provider decision gate, as before.
+With agent build `risk-supervisor@0.2.2+0d0a8998`, the run on 17 December
+2026 matched 30 of 30 labeled cases and 7 of 7 holdout cases. The intake
+prompt and the grounding check were corrected after misses in both sets,
+so neither set is an untouched test of the intake. The last correction
+lets the intake read a gestational age given as the time of a reading
+("At 27 weeks the reading was 95/60"); build 0.2-intake had matched 29 of
+30. On the 455 HealthBench conversations the intake found a blood pressure
+in 6 and a gestational age in 26, against 7 and 46 for the regular
+expressions. The one conversation the correction added, "how to do an
+elective c-section at 37 wks", asks about a procedure rather than a
+patient. The rest of the difference is mostly regular-expression false
+positives: postpartum intervals, vaccine schedules, and a guideline
+threshold read as a reading. The intake also read gestational ages written
+in Portuguese, Spanish and German. One conversation opened the provider
+decision gate, as before.
+
+Every reply carries the agent's build stamp (`agent: {name, version,
+commit}`), and the `score_maternal_risk` step records it with the
+requested and served model. It writes `run_characteristics` to its summary
+and to the experiment's `metadata.yaml`, with the tags
+`agent:<name>@<version>+<commit>`, `model:`, `served-model:`, `ruleset:`
+and `labels:`.
 
 ## What this does not claim
 
