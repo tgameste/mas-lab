@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 from dataclasses import dataclass, field
@@ -33,6 +34,8 @@ import httpx
 from app.agents.base import parse_blood_pressures
 from app.contracts.messages import ClassificationState
 from app.supervisor import ClinicalEvent
+
+logger = logging.getLogger("risk_supervisor.intake")
 
 DEFAULT_MODEL = "gpt-6.3-astra-healthcare"
 FIELDS = ("bloodPressure", "gestationalAge", "plgf", "utaPI")
@@ -80,10 +83,16 @@ class IntakeConfig:
     base_url: str
     api_key: str = field(repr=False)
     timeout_s: float = 60.0
+    provider: str = "openai"
+    temperature: float | None = None
 
     @classmethod
     def from_env(cls) -> IntakeConfig | None:
-        """Read the model endpoint from the environment; None when unset."""
+        """Read the model endpoint from the environment; None when unset.
+
+        ``LLM_TEMPERATURE`` is sent only when set, so the server default
+        applies otherwise. ``LLM_PROVIDER`` names the serving system in traces.
+        """
         base_url = (os.getenv("LLM_BASE_MODEL_URL") or "").rstrip("/")
         api_key = os.getenv("LLM_API_KEY") or ""
         if not base_url or not api_key:
@@ -92,7 +101,19 @@ class IntakeConfig:
             model=os.getenv("LLM_MODEL_NAME") or DEFAULT_MODEL,
             base_url=base_url,
             api_key=api_key,
+            provider=os.getenv("LLM_PROVIDER") or "openai",
+            temperature=_temperature(os.getenv("LLM_TEMPERATURE")),
         )
+
+
+def _temperature(value: str | None) -> float | None:
+    if value is None or not value.strip():
+        return None
+    try:
+        return float(value)
+    except ValueError:
+        logger.warning("intake: LLM_TEMPERATURE=%r is not a number; using the server default", value)
+        return None
 
 
 @dataclass
@@ -104,6 +125,8 @@ class IntakeResult:
     messages: list[dict[str, str]]
     completion: str
     usage: dict[str, Any]
+    provider: str = "openai"
+    temperature: float | None = None
 
     def event(self, text: str) -> ClinicalEvent:
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
@@ -117,8 +140,10 @@ class IntakeResult:
 
     def to_wire(self) -> dict[str, Any]:
         return {
+            "provider": self.provider,
             "requestedModel": self.requested_model,
             "model": self.model,
+            "temperature": self.temperature,
             "extracted": self.extracted,
             "dropped": self.dropped,
             "usage": self.usage,
@@ -188,6 +213,8 @@ async def extract(
             },
         },
     }
+    if config.temperature is not None:
+        body["temperature"] = config.temperature
     owned = client is None
     client = client or httpx.AsyncClient(timeout=config.timeout_s)
     try:
@@ -220,4 +247,6 @@ async def extract(
         messages=messages,
         completion=completion,
         usage=dict(payload.get("usage") or {}),
+        provider=config.provider,
+        temperature=config.temperature,
     )

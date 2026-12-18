@@ -195,6 +195,8 @@ class RiskSupervisorAgent(BaseAgent):
                 started_ns=started,
                 ended_ns=time.time_ns(),
                 error=str(exc),
+                system=config.provider,
+                temperature=config.temperature,
             )
             return None, f"intake failed: {exc}"
         observe_setup.record_llm_call(
@@ -206,6 +208,8 @@ class RiskSupervisorAgent(BaseAgent):
             usage=result.usage,
             started_ns=started,
             ended_ns=time.time_ns(),
+            system=result.provider,
+            temperature=result.temperature,
         )
         return result, ""
 

@@ -359,6 +359,8 @@ def record_llm_call(
     started_ns: int,
     ended_ns: int,
     error: str | None = None,
+    system: str = "openai",
+    temperature: float | None = None,
 ) -> None:
     """Emit the intake model call as a ``.chat`` span under the supervisor span.
 
@@ -377,7 +379,9 @@ def record_llm_call(
             span = tracer.start_span(
                 "intake.chat", context=inv.parent_ctx, start_time=started_ns
             )
-            span.set_attribute("gen_ai.system", "openai")
+            span.set_attribute("gen_ai.system", system)
+            if temperature is not None:
+                span.set_attribute("gen_ai.request.temperature", temperature)
             span.set_attribute("gen_ai.request.model", requested_model)
             span.set_attribute("gen_ai.response.model", model)
             span.set_attribute(OBSERVE_WORKFLOW_NAME, _WORKFLOW_NAME)

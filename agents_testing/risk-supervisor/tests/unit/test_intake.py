@@ -78,6 +78,36 @@ def test_config_absent_without_endpoint_or_key(monkeypatch):
     assert intake.IntakeConfig.from_env() is None
 
 
+def test_config_temperature_and_provider_are_optional(monkeypatch):
+    monkeypatch.setenv("LLM_BASE_MODEL_URL", "https://llm.example/v1")
+    monkeypatch.setenv("LLM_API_KEY", "test-not-a-key")
+    monkeypatch.delenv("LLM_TEMPERATURE", raising=False)
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    config = intake.IntakeConfig.from_env()
+    assert config.temperature is None and config.provider == "openai"
+    monkeypatch.setenv("LLM_TEMPERATURE", "0")
+    monkeypatch.setenv("LLM_PROVIDER", "vllm")
+    config = intake.IntakeConfig.from_env()
+    assert config.temperature == 0.0 and config.provider == "vllm"
+    monkeypatch.setenv("LLM_TEMPERATURE", "cold")
+    assert intake.IntakeConfig.from_env().temperature is None
+
+
+def test_temperature_is_sent_only_when_set():
+    _, requests = _extract(_CONVERSATION, {"bloodPressure": None})
+    assert "temperature" not in json.loads(requests[0].content)
+
+    config = intake.IntakeConfig(
+        model="medgemma-2-26b-a4b-it", base_url="https://llm.example/v1",
+        api_key="test-not-a-key", provider="vllm", temperature=0.0,
+    )
+    client, requests = _reply({"bloodPressure": None})
+    result = asyncio.run(intake.extract(_CONVERSATION, config, client=client))
+    assert json.loads(requests[0].content)["temperature"] == 0.0
+    wire = result.to_wire()
+    assert wire["provider"] == "vllm" and wire["temperature"] == 0.0
+
+
 # --- extraction ------------------------------------------------------------
 
 

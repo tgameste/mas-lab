@@ -321,7 +321,7 @@ def spans(examples: list[dict[str, Any]], rows: list[dict[str, Any]]) -> list[di
             usage = intake.get("usage") or {}
             attributes: dict[str, Any] = {
                 "session.id": root["SpanAttributes"]["session.id"],
-                "gen_ai.system": "openai",
+                "gen_ai.system": intake.get("provider") or "openai",
                 "gen_ai.request.model": intake.get("requestedModel") or intake["model"],
                 "gen_ai.response.model": intake["model"],
                 "gen_ai.prompt.0.role": "user",
