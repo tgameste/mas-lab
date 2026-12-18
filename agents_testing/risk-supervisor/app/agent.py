@@ -44,7 +44,7 @@ from google.adk.apps import App
 from google.adk.events.event import Event
 from google.genai import types
 
-from app import intake
+from app import build_info, intake
 from app.app_utils import observe_setup
 from app.contracts.messages import ClassificationState
 from app.supervisor import ClinicalEvent, RiskSupervisor
@@ -84,7 +84,7 @@ def _invocation_user_text(ctx: InvocationContext) -> str:
 
 
 def _not_assessed(reason: str) -> str:
-    wire: dict[str, Any] = {"assessed": False, "reason": reason}
+    wire: dict[str, Any] = {"assessed": False, "reason": reason, "agent": build_info.stamp()}
     return (
         f"risk-supervisor: no assessment was made; {reason}."
         + "\n\n```json\n"
@@ -157,6 +157,7 @@ class RiskSupervisorAgent(BaseAgent):
                     result.provider_decision_required,
                 )
                 wire = result.to_wire()
+                wire["agent"] = build_info.stamp()
                 if intake_result is not None:
                     wire["intake"] = intake_result.to_wire()
                 rendered = (

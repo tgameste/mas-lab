@@ -56,6 +56,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from app import build_info
+
 logger = logging.getLogger("risk_supervisor.observe")
 
 _initialized = False
@@ -272,6 +274,12 @@ def _add_agent_event(span: Any, event_name: str, agent_name: str) -> None:
         logger.exception("failed to add %s for %s; continuing.", event_name, agent_name)
 
 
+def _set_build_attributes(span: Any) -> None:
+    span.set_attribute("agent.name", build_info.AGENT_NAME)
+    span.set_attribute("agent.version", build_info.AGENT_VERSION)
+    span.set_attribute("agent.commit", build_info.COMMIT_SHA)
+
+
 def start_invocation(input_text: str) -> Invocation:
     """Open an AGNTCY session and the supervisor's AGENT span.
 
@@ -306,6 +314,7 @@ def start_invocation(input_text: str) -> Invocation:
         span.set_attribute("agent_id", "risk_supervisor")
         span.set_attribute(OBSERVE_WORKFLOW_NAME, _WORKFLOW_NAME)
         span.set_attribute(OBSERVE_ENTITY_INPUT, (input_text or "")[:8192])
+        _set_build_attributes(span)
         _add_agent_event(span, "agent_start_event", "risk_supervisor")
 
         inv.stack = stack
@@ -372,6 +381,7 @@ def record_llm_call(
             span.set_attribute("gen_ai.request.model", requested_model)
             span.set_attribute("gen_ai.response.model", model)
             span.set_attribute(OBSERVE_WORKFLOW_NAME, _WORKFLOW_NAME)
+            _set_build_attributes(span)
             for i, message in enumerate(messages):
                 span.set_attribute(f"gen_ai.prompt.{i}.role", message["role"])
                 span.set_attribute(

@@ -16,7 +16,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from app import intake
+from app import build_info, intake
 from app.agent import RiskSupervisorAgent
 
 _CONFIG = intake.IntakeConfig(
@@ -222,12 +222,15 @@ def test_agent_assesses_a_conversation_through_intake(monkeypatch):
     assert payload["providerDecisionRequired"] is True
     assert payload["intake"]["model"] == "gpt-6.3-astra-healthcare"
     assert payload["intake"]["extracted"]["bloodPressure"] == "162/108"
+    assert payload["agent"] == build_info.stamp()
+    assert payload["agent"]["name"] == "risk-supervisor"
 
 
 def test_agent_makes_no_assessment_when_intake_fails(monkeypatch):
     payload = _run_agent(monkeypatch, _CONVERSATION, {"error": "x"}, status=401)
     assert payload["assessed"] is False
     assert "HTTP 401" in payload["reason"]
+    assert payload["agent"] == build_info.stamp()
 
 
 def test_agent_assesses_an_empty_context_without_opening_the_gate(monkeypatch):
